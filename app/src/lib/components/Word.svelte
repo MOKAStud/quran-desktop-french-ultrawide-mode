@@ -11,11 +11,14 @@
   import { light, relight } from '$lib/sweep';
   import { settings } from '$lib/settings.svelte';
   import { ui } from '$lib/ui.svelte';
+  import { frenchPhonetic } from '$lib/phonetic';
+  import { translations } from '$lib/translations.svelte';
   import { untrack } from 'svelte';
   import type { Verse, Word } from '$lib/types';
 
   let { ch, v, w, below = false }: { ch: number; v: Verse; w: Word; below?: boolean } = $props();
 
+  const french = $derived(translations.list.find((x) => x.id === settings.translation)?.language === 'French');
   const key = $derived(`${ch}-${v.n}-${w.pos}`);
   let el = $state<HTMLElement>();
   const selected = $derived(ui.pick?.chapter === ch && ui.pick.verse === v.n && ui.pick.pos === w.pos);
@@ -72,7 +75,7 @@
     pickWord(v.n, w.pos, ch);
   }}
   onkeydown={(e) => e.key === 'Enter' && sayWord(v.n, w.pos, ch)}
-><span class="t" class:g={glyph} style:font-family={family} data-t={text}>{#if tajweed}{@html tajweedHtml(w.taj)}{:else}{text}{/if}</span>{#if below}<span class="m">{w.translation}{#if settings.transliteration}<em>{w.transliteration}</em>{/if}</span>{/if}</span>
+><span class="t" class:g={glyph} style:font-family={family} data-t={text}>{#if tajweed}{@html tajweedHtml(w.taj)}{:else}{text}{/if}</span>{#if below}<span class="m">{w.translation}{#if settings.transliteration}<em>{french ? frenchPhonetic(w.transliteration) : w.transliteration}</em>{/if}</span>{/if}</span>
 
 <style>
   .w { cursor: pointer; border-radius: 0.2em; padding: 0 0.03em; transition: color 0.3s, background-color 0.3s; display: inline-block; white-space: nowrap; }

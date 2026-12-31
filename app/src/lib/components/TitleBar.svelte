@@ -8,12 +8,10 @@
 
   const os = detectOs();
   /** Back leaves Settings first; otherwise it steps back through the surahs you opened. */
-  let maximized = $state(false);
-
   onMount(() => {
     // only Windows draws its own window buttons; macOS and Linux have the system's title bar
     if (os !== 'windows') return;
-    const sync = () => winIsMaximized().then((m) => (maximized = m)).catch(() => {});
+    const sync = () => winIsMaximized().then((m) => (ui.maximized = m)).catch(() => {});
     sync();
     let off: (() => void) | undefined;
     onWindowResized(sync).then((u) => (off = u)).catch(() => {});
@@ -21,7 +19,7 @@
   });
 </script>
 
-<header class="bar" data-tauri-drag-region>
+<header class="bar" class:rail={ui.rail} data-tauri-drag-region>
   <div class="left" data-tauri-drag-region>
     <button class="tool" class:active={settings.sidebar} onclick={() => ui.toggleSidebar()} aria-label="Toggle surah list (B)" aria-pressed={settings.sidebar} title="Surah list (B)">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" />{#if settings.sidebar}<path d="M5 3h4v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="currentColor" stroke="none" opacity=".3" />{/if}</svg>
@@ -48,6 +46,9 @@
     </div>
   </div>
 
+  <!-- the reading controls move here when the controls are on the left (see Reader.svelte) -->
+  <div class="slot" id="rail-slot"></div>
+
   <div class="right" data-tauri-drag-region>
     <button class="tool labeled play" class:active={player.playing} onclick={() => player.toggle()} aria-label={player.playing ? 'Pause' : 'Play the recitation'} title={player.playing ? 'Pause (Space)' : 'Play the recitation (Space)'}>
       <i aria-hidden="true">
@@ -71,8 +72,8 @@
         <button onclick={() => winMinimize()} aria-label="Minimize">
           <svg aria-hidden="true" viewBox="0 0 10 10" width="10" height="10"><path d="M0 5.5h10" stroke="currentColor" stroke-width="1" /></svg>
         </button>
-        <button onclick={() => winToggleMaximize()} aria-label={maximized ? 'Restore' : 'Maximize'}>
-          {#if maximized}
+        <button onclick={() => winToggleMaximize()} aria-label={ui.maximized ? 'Restore' : 'Maximize'}>
+          {#if ui.maximized}
             <svg aria-hidden="true" viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor"><path d="M2.5 2.5V.5h7v7h-2" /><rect x=".5" y="2.5" width="7" height="7" /></svg>
           {:else}
             <svg aria-hidden="true" viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="9" height="9" /></svg>
@@ -129,4 +130,16 @@
   .win button:active { background: var(--hair-2); }
   .win .close:hover { background: #c42b1c; color: #fff; }
   .win .close:active { background: #b02a1e; color: #fff; }
+
+  .slot { display: none; }
+  .bar.rail { display: flex; flex-direction: column; align-items: stretch; width: 212px; height: auto; min-height: 0; padding: 8px; gap: 10px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; container-type: normal; }
+  .rail .left, .rail .right { height: auto; flex: none; flex-wrap: wrap; justify-content: center; padding: 0; }
+  .rail .brand { display: none; }
+  .rail .center { flex: none; }
+  .rail .seg { flex-direction: column; width: 100%; }
+  .rail .seg button { height: 34px; }
+  .rail .right { order: 3; margin-top: auto; }
+  .rail .right > .tool:last-of-type { margin-right: 0; }
+  .rail .slot { display: block; flex: none; }
+  .rail .win { height: 30px; width: 100%; justify-content: center; }
 </style>

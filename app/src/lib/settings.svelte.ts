@@ -51,6 +51,8 @@ const defaults = {
   tafsirAutoFollow: true,
   tafsirOverrides: {} as Record<string, boolean>,
   transliteration: false,
+  /** Verse by Verse as one wide bubble per verse, in two columns */
+  bubbles: true,
   arabicNames: false,
   speed: 1,
   autoAdvance: true,
@@ -63,7 +65,8 @@ const defaults = {
   /** keep surahs you listen to regularly offline, and drop them again after a month without listening */
   autoCache: true,
   resume: true,
-  checkUpdates: true,
+  // off in this build: an update from the original project would replace the bubble view
+  checkUpdates: false,
   /** closing the window keeps the app in the system tray, so reminders still arrive */
   background: true,
   /** scale of the whole interface (1 = normal) */
@@ -112,6 +115,7 @@ class Settings {
   tafsirAutoFollow = $state(defaults.tafsirAutoFollow);
   tafsirOverrides = $state<Record<string, boolean>>(defaults.tafsirOverrides);
   transliteration = $state(defaults.transliteration);
+  bubbles = $state(defaults.bubbles);
   arabicNames = $state(defaults.arabicNames);
   speed = $state(defaults.speed);
   autoAdvance = $state(defaults.autoAdvance);

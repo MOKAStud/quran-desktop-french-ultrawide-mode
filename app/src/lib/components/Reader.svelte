@@ -7,6 +7,7 @@
   import { pageFonts } from '$lib/fonts.svelte';
   import { hints } from '$lib/hints.svelte';
   import { cancelIdle, whenIdle } from '$lib/platform';
+  import { frenchPhonetic } from '$lib/phonetic';
   import { player } from '$lib/player.svelte';
   import { reader } from '$lib/reader.svelte';
   import { settings, type WordMeaning } from '$lib/settings.svelte';
@@ -29,12 +30,29 @@
   const notReady = $derived(!player.error && player.versesOf !== player.chapter && !(mushafMode && reader.wordPage.has(`${player.chapter}-1-1`)));
   const scrolling = $derived(!paged);
   const activeVerse = $derived(player.activeTiming?.verse ?? 0);
-  const below = $derived(settings.wordMeaning === 'below' && !reading);
+  const bubbles = $derived(settings.bubbles && !reading);
+  const below = $derived((settings.wordMeaning === 'below' || bubbles) && !reading);
   const lastIdx = $derived(reader.pages.length - 1);
   const selectedTranslationLanguage = $derived(translations.list.find((x) => x.id === settings.translation)?.language ?? 'English');
+  const french = $derived(selectedTranslationLanguage === 'French');
+  const phoneticOf = (v: { words: { transliteration: string }[] }) => {
+    const text = v.words.map((w) => w.transliteration).filter(Boolean).join(' ');
+    return french ? frenchPhonetic(text) : text;
+  };
   const tafsirFallback = $derived(!!settings.tafsirEdition && tafsirs.get(settings.tafsirEdition)?.language_name.toLowerCase() !== selectedTranslationLanguage.toLowerCase());
 
   let scroller = $state<HTMLElement>();
+
+  // full screen or maximized: the reading controls stand in the left column instead of above the text
+  let box = $state<HTMLElement>();
+  let controls = $state<HTMLElement>();
+  $effect(() => {
+    if (!box || !controls) return;
+    const slot = ui.rail ? document.getElementById('rail-slot') : null;
+    if (slot) slot.append(controls);
+    else box.prepend(controls);
+    controls.hidden = !!slot && ui.settingsOpen;
+  });
   let lastUserScroll = 0;
   let tafsirText = $state<Record<string, string>>({});
   let tafsirLoaded = $state<Record<string, boolean>>({});
@@ -838,13 +856,14 @@
 <svelte:window onresize={windowResized} onpointerup={() => (pressing = false)} />
 
 <div
+  bind:this={box}
   class="reader"
   style:--ar-size="{settings.size}px"
   style:--ar-lh={settings.spacing}
   style:--tr-size="{settings.translationSize}px"
 >
   <!-- ───────── controls for the way you are reading ───────── -->
-  <div class="sub">
+  <div class="sub" class:vertical={ui.rail} bind:this={controls}>
     {#if reading}
       <div class="seg" role="radiogroup" aria-label="Reading style">
         <button role="radio" aria-checked={settings.readingStyle === 'arabic'} onclick={() => (settings.readingStyle = 'arabic')}>Arabic</button>
@@ -880,11 +899,14 @@
       <label class="pick"><span>Translation</span><TranslationPicker compact onpick={setTranslation} /></label>
       <label class="pick"><span>Tafsir</span><TafsirPicker compact onpick={selectTafsirEdition} onauto={followTranslationTafsir} /></label>
       {#if tafsirFallback}<small class="tafsir-note">Using {tafsirs.get(settings.tafsirEdition)?.language_name} tafsir</small>{/if}
+      <button class="bubble-toggle" class:on={settings.bubbles} aria-pressed={settings.bubbles} title="One bubble per verse, in two columns" onclick={() => (settings.bubbles = !settings.bubbles)}>Bulles</button>
+      {#if !settings.bubbles}
       <div class="seg" role="radiogroup" aria-label="Word meanings">
         {#each MEANINGS as m (m.id)}
           <button role="radio" aria-checked={settings.wordMeaning === m.id} onclick={() => (settings.wordMeaning = m.id)}>{m.name === 'Below' ? 'Word by word' : m.name === 'Hover' ? 'Meanings on hover' : 'No meanings'}</button>
         {/each}
       </div>
+      {/if}
       <div class="size" role="group" aria-label="Arabic text size">
         <button class="icon" aria-label="Zoom out" title={`Zoom out · ${sizePct}%`} disabled={settings.size <= 24} onclick={() => (settings.size = Math.max(24, settings.size - 4))}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" x2="16.65" y1="21" y2="16.65" /><line x1="8" x2="14" y1="11" y2="11" /></svg>
@@ -1008,7 +1030,7 @@
         </article>
       {:else}
         <!-- verse by verse -->
-        <div class="verses hl-sweep">
+        <div class="verses hl-sweep" class:bubbles>
           {#each player.verses.slice(0, upto) as v (v.n)}
             {@const saved = bookmarks.has(player.chapter, v.n)}
             <section class="verse" id="v-{v.n}" class:target={ui.target === v.n} class:now={activeVerse === v.n || (ui.pick?.verse === v.n)}>
@@ -1027,6 +1049,7 @@
                   <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 5.2C8.4 4.2 5.6 3.8 2.8 4.4v10.8c2.8-.6 5.6-.2 7.2.8 1.6-1 4.4-1.4 7.2-.8V4.4c-2.8-.6-5.6-.2-7.2.8zM10 5.2V16" /></svg><i aria-hidden="true"></i>
                 </button>
               </div>
+              <div class="cols">
               <div class="ar" class:below dir="rtl">
                 {#if glyphPending(v)}
                   <Skeleton label="Loading the verse text" lines={Math.max(1, Math.min(4, Math.ceil(v.words.length / 6)))} h="calc(var(--ar-size, 28px) * 0.7)" widths={['100%', '90%', '60%']} align="start" gap="calc(var(--ar-size, 28px) * 0.5)" />
@@ -1036,9 +1059,15 @@
                   {/each}<End ch={player.chapter} {v} />
                 {/if}
               </div>
-              {#if settings.translation && v.translation && settings.wordMeaning !== 'off'}
-                <p class="tr" dir="auto">{v.translation}</p>
-              {/if}
+              <div class="side">
+                {#if settings.translation && v.translation && (bubbles || settings.wordMeaning !== 'off')}
+                  <p class="tr" dir="auto">{v.translation}</p>
+                {/if}
+                {#if bubbles}
+                  <p class="phon" dir="ltr">{phoneticOf(v)}</p>
+                {/if}
+              </div>
+              </div>
               {#if settings.tafsirFor(player.chapter, v.n)}
                 {@const chapterKey = tafsirChapterKey(player.chapter, settings.tafsirEdition)}
                 {@const tafsirKey = tafsirVerseKey(player.chapter, v.n, settings.tafsirEdition)}
@@ -1086,6 +1115,15 @@
   .sub { flex: none; align-self: center; width: fit-content; max-width: calc(100% - 24px); margin: 10px auto 0; display: flex; align-items: center; gap: 0; height: 36px; min-height: 36px; padding: 0 4px; border: 1px solid var(--hair); border-radius: var(--r-lg); background: var(--chrome); box-shadow: var(--e2); position: relative; z-index: 4; overflow-x: auto; scrollbar-width: none; }
   .sub::-webkit-scrollbar { display: none; }
   .sub > * + * { margin-left: 4px; padding-left: 4px; border-left: 1px solid var(--hair); }
+  .sub.vertical { align-self: stretch; flex-direction: column; align-items: stretch; width: 100%; max-width: none; height: auto; margin: 0; padding: 6px; gap: 6px; overflow: visible; }
+  .sub.vertical:global([hidden]) { display: none; }
+  .sub.vertical > * + * { margin-left: 0; padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--hair); }
+  .sub.vertical > .icon, .sub.vertical > .bubble-toggle { width: 100%; margin: 0; }
+  .sub.vertical .seg { display: flex; flex-direction: column; }
+  .sub.vertical .size { justify-content: center; }
+  .sub.vertical .pick { flex-direction: column; align-items: stretch; gap: 4px; }
+  .sub.vertical .pick :global(.tp-btn) { max-width: none; width: 100%; }
+  .sub.vertical > :global(small), .sub.vertical > .where { text-align: center; white-space: normal; }
   .back { position: absolute; right: 22px; bottom: 18px; width: 42px; height: 42px; border-radius: var(--r-pill); display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); box-shadow: var(--e1); z-index: 5; transition: transform 0.15s var(--ease), opacity 0.15s; }
   .back.lift { bottom: 118px; }
   .back:hover { transform: scale(1.06); }
@@ -1127,6 +1165,7 @@
   /* smooth for keys and the Back arrow; jumps to a verse or the top say `instant` themselves */
   @media (prefers-reduced-motion: no-preference) { .scroll { scroll-behavior: smooth; } }
   /* the book grows above the reader: the scroll position is kept by hand (see growUp), not by the browser's anchoring */
+  .scroll:has(.verses.bubbles) { padding-inline: 16px; }
   .scroll { background: transparent; flex: 1; overflow: auto; overflow-anchor: none; padding: 0 clamp(20px, 6vw, 96px); min-width: 0; container-type: inline-size; }
   .head { text-align: center; padding: 40px 0 20px; }
   .kicker { font-size: var(--t-meta); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
@@ -1162,6 +1201,21 @@
   .ar { text-align: right; line-height: var(--ar-lh); }
   .ar.below { display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: flex-start; align-items: flex-start; }
   .tr { margin-top: 12px; font-size: var(--tr-size); line-height: 1.7; color: color-mix(in oklab, var(--ink) 88%, var(--bg)); max-width: 68ch; user-select: text; -webkit-user-select: text; }
+  /* one bubble per verse: translation and pronunciation on the left, Arabic with its word meanings on the right */
+  .verses.bubbles { max-width: none; display: flex; flex-direction: column; gap: 14px; container-type: inline-size; }
+  .bubbles .verse { content-visibility: visible; border: 1px solid var(--line); border-radius: 24px; background: var(--chrome); padding: 14px 24px 20px; }
+  .bubbles .verse.now { background: color-mix(in oklab, var(--accent) 9%, var(--chrome)); }
+  .phon { margin-top: 14px; font-size: var(--tr-size); line-height: 1.7; font-style: italic; color: var(--ink-dim); user-select: text; -webkit-user-select: text; }
+  @container (min-width: 860px) {
+    .bubbles .cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; align-items: start; }
+    .bubbles .side { grid-column: 1; grid-row: 1; border-inline-end: 1px solid var(--line); padding-inline-end: 28px; }
+    .bubbles .ar { grid-column: 2; grid-row: 1; }
+    .bubbles .side .tr { margin-top: 0; max-width: none; }
+  }
+  .bubbles .ar :global(.m) { font-size: calc(var(--tr-size) * 0.85); max-width: 10em; margin-top: 2px; }
+  .bubbles .ar :global(.m em) { font-size: 0.85em; }
+  .bubble-toggle { flex: none; height: 28px; padding: 0 12px; margin: 0 4px; border-radius: var(--r-pill); font-size: 12.5px; }
+  .bubble-toggle.on { background: var(--on-bg); color: var(--on-fg); }
   .tafsir-text { margin-top: 14px; width: 100%; max-width: 100%; box-sizing: border-box; padding: 18px 20px; border-inline-start: 3px solid var(--accent); border-radius: var(--r-sm) var(--r-md) var(--r-md) var(--r-sm); color: var(--ink); background: color-mix(in oklab, var(--accent) 7%, var(--bg-2)); font-size: 18px; line-height: 1.8; user-select: text; -webkit-user-select: text; }
   .tafsir-text b { display: block; margin-bottom: 6px; color: var(--accent); font-size: var(--t-meta); }
   .tafsir-text p { margin: 0; white-space: pre-line; unicode-bidi: plaintext; }

@@ -27,6 +27,11 @@ class Ui {
   settingsOpen = $state(false);
   area = $state<SettingsArea>('appearance');
   fullscreen = $state(false);
+  maximized = $state(false);
+  /** full screen or maximized: the controls stand in a column on the left, which leaves the whole height to the verses */
+  get rail() {
+    return this.fullscreen || this.maximized;
+  }
   /** the listening bar is opt-in: it opens when the reader asks to hear something */
   listening = $state(false);
   /** the hover-only player bar is showing over the page (things in the bottom corner step up out of its way) */

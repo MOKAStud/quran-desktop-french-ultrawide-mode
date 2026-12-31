@@ -223,7 +223,7 @@
 
 <svelte:window onkeydown={keys} onmousedown={sideButton} onmouseup={sideButton} onauxclick={sideButton} oncontextmenu={noBrowserMenu} />
 
-<div class="app">
+<div class="app" class:rail={ui.rail}>
   <TitleBar />
   <div class="body">
     <Sidebar />
@@ -256,6 +256,8 @@
 <style>
   /* `zoom` scales the interface; the height is divided back so the app still fills the window exactly */
   .app { position: relative; display: flex; flex-direction: column; height: calc(var(--vh, 100vh) / var(--zoom, 1)); zoom: var(--zoom, 1); background: var(--chrome); }
+  .app.rail { flex-direction: row; }
+  .app.rail .main { border-top: 0; border-top-left-radius: 0; }
   /* L-frame: the title bar and sidebar are one chrome surface; the canvas sits in it behind a single hairline */
   .body { flex: 1; min-height: 0; display: flex; position: relative; background: var(--chrome); }
   .main { flex: 1; min-width: 0; display: flex; position: relative; background: var(--canvas); border-top: 1px solid var(--hair-2); border-left: 1px solid var(--hair-2); border-top-left-radius: var(--r-lg); overflow: hidden; margin-bottom: var(--dock, 0px); }

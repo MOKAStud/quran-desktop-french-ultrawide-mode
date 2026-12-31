@@ -1,0 +1,32 @@
+# Fabrique l'installateur Windows de la version "Bulles". Se lance à chaque push sur la branche, ou à la main.
+name: Installateur Windows (Bulles)
+on:
+  workflow_dispatch:
+  push:
+    branches: [bulles]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      # nom et identifiant distincts : s'installe à côté de l'application d'origine, sans mise à jour automatique
+      - name: Build
+        shell: bash
+        run: |
+          echo '{"productName":"Quran Bulles","identifier":"app.quran.bulles","bundle":{"createUpdaterArtifacts":false}}' > src-tauri/bulles.json
+          npm run tauri build -- --bundles nsis --config src-tauri/bulles.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quran-Bulles-Windows
+          path: app/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
