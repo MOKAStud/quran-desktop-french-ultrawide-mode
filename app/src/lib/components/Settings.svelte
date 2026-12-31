@@ -497,6 +497,20 @@
         </div>
       </div>
       <div class="row">
+        <div class="label"><h3>Interface language</h3><p>Menus and buttons. The Arabic text never changes.</p></div>
+        <div class="seg" data-noi18n>
+          <button class:on={settings.lang === 'fr'} onclick={() => (settings.lang = 'fr')}>Français</button>
+          <button class:on={settings.lang === 'en'} onclick={() => (settings.lang = 'en')}>English</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label"><h3>Left column in full screen</h3><p>Press H to hide or show it.</p></div>
+        <div class="seg">
+          <button class:on={!settings.hideRail} onclick={() => (settings.hideRail = false)}>Show</button>
+          <button class:on={settings.hideRail} onclick={() => (settings.hideRail = true)}>Hide</button>
+        </div>
+      </div>
+      <div class="row">
         <div class="label"><h3>Interface size</h3>{@render rst('Interface size')}<p>Makes the menus, lists, buttons and every other piece of interface text bigger or smaller. Currently {Math.round(settings.uiScale * 100)}%. The Arabic text has its own size under Arabic text.</p></div>
         <div class="seg" role="radiogroup" aria-label="Interface size">
           {#each UI_SIZES as u (u)}

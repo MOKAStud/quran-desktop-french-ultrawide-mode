@@ -11,7 +11,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "tauri": "tauri",
-    "bundle": "node scripts/bundle-data.mjs"
+    "bundle": "node scripts/bundle-data.mjs && node scripts/bundle-french.mjs"
   },
   "license": "MIT",
   "dependencies": {

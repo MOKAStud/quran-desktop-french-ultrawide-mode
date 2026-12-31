@@ -7,6 +7,7 @@
   import { pageFonts } from '$lib/fonts.svelte';
   import { hints } from '$lib/hints.svelte';
   import { cancelIdle, whenIdle } from '$lib/platform';
+  import { findGloss } from '$lib/french';
   import { frenchPhonetic } from '$lib/phonetic';
   import { player } from '$lib/player.svelte';
   import { reader } from '$lib/reader.svelte';
@@ -34,11 +35,17 @@
   const below = $derived((settings.wordMeaning === 'below' || bubbles) && !reading);
   const lastIdx = $derived(reader.pages.length - 1);
   const selectedTranslationLanguage = $derived(translations.list.find((x) => x.id === settings.translation)?.language ?? 'English');
-  const french = $derived(selectedTranslationLanguage === 'French');
-  const phoneticOf = (v: { words: { transliteration: string }[] }) => {
-    const text = v.words.map((w) => w.transliteration).filter(Boolean).join(' ');
-    return french ? frenchPhonetic(text) : text;
-  };
+  const french = $derived(settings.translation === 31 || selectedTranslationLanguage === 'French');
+  const sayAs = (t: string) => (french ? frenchPhonetic(t) : t);
+  // the word being recited, to light it in the left bubble too
+  const saying = $derived(player.activeTiming);
+  /** the translation cut in three around the words that say what the recited Arabic word means */
+  function evoked(v: { n: number; translation?: string; words: { pos: number; translation: string }[] }) {
+    const text = v.translation ?? '';
+    const gloss = saying?.verse === v.n ? v.words.find((w) => w.pos === saying.pos)?.translation : undefined;
+    const at = gloss ? findGloss(text, gloss) : null;
+    return at ? [text.slice(0, at[0]), text.slice(at[0], at[1]), text.slice(at[1])] : [text, '', ''];
+  }
   const tafsirFallback = $derived(!!settings.tafsirEdition && tafsirs.get(settings.tafsirEdition)?.language_name.toLowerCase() !== selectedTranslationLanguage.toLowerCase());
 
   let scroller = $state<HTMLElement>();
@@ -907,7 +914,7 @@
         {/each}
       </div>
       {/if}
-      <div class="size" role="group" aria-label="Arabic text size">
+      <div class="size" role="group" aria-label="Arabic text size" hidden={settings.bubbles}>
         <button class="icon" aria-label="Zoom out" title={`Zoom out · ${sizePct}%`} disabled={settings.size <= 24} onclick={() => (settings.size = Math.max(24, settings.size - 4))}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" x2="16.65" y1="21" y2="16.65" /><line x1="8" x2="14" y1="11" y2="11" /></svg>
         </button>
@@ -1061,10 +1068,11 @@
               </div>
               <div class="side">
                 {#if settings.translation && v.translation && (bubbles || settings.wordMeaning !== 'off')}
-                  <p class="tr" dir="auto">{v.translation}</p>
+                  {@const part = evoked(v)}
+                  <p class="tr" dir="auto">{part[0]}{#if part[1]}<mark>{part[1]}</mark>{/if}{part[2]}</p>
                 {/if}
                 {#if bubbles}
-                  <p class="phon" dir="ltr">{phoneticOf(v)}</p>
+                  <p class="phon" dir="ltr">{#each v.words as w (w.pos)}<span class:said={saying?.verse === v.n && saying.pos === w.pos}>{sayAs(w.transliteration)}</span>{' '}{/each}</p>
                 {/if}
               </div>
               </div>
@@ -1201,16 +1209,30 @@
   .ar { text-align: right; line-height: var(--ar-lh); }
   .ar.below { display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: flex-start; align-items: flex-start; }
   .tr { margin-top: 12px; font-size: var(--tr-size); line-height: 1.7; color: color-mix(in oklab, var(--ink) 88%, var(--bg)); max-width: 68ch; user-select: text; -webkit-user-select: text; }
-  /* one bubble per verse: translation and pronunciation on the left, Arabic with its word meanings on the right */
+  /* each verse is two bubbles side by side: French and pronunciation on the left, Arabic and word meanings on the right */
+  .size[hidden] { display: none; }
   .verses.bubbles { max-width: none; display: flex; flex-direction: column; gap: 14px; container-type: inline-size; }
-  .bubbles .verse { content-visibility: visible; border: 1px solid var(--line); border-radius: 24px; background: var(--chrome); padding: 14px 24px 20px; }
-  .bubbles .verse.now { background: color-mix(in oklab, var(--accent) 9%, var(--chrome)); }
-  .phon { margin-top: 14px; font-size: var(--tr-size); line-height: 1.7; font-style: italic; color: var(--ink-dim); user-select: text; -webkit-user-select: text; }
+  .bubbles .verse { content-visibility: visible; border: 0; background: none; box-shadow: none; padding: 0; }
+  .bubbles .verse.now, .bubbles .verse.target { background: none; box-shadow: none; }
+  .bubbles .tools { justify-content: center; margin-bottom: 2px; }
+  .bubbles .tools .icon { height: 28px; }
+  .bubbles .tools .icon svg { width: 18px; height: 18px; }
+  .bubbles .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .bubbles .side, .bubbles .ar { display: flex; border: 1px solid var(--line); border-radius: 26px; background: var(--chrome); padding: 18px 26px; min-width: 0; transition: background-color 0.3s, border-color 0.3s; }
+  .bubbles .side { flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .bubbles .ar { justify-content: center; align-content: center; align-items: center; text-align: center; }
+  .bubbles .ar.below { align-items: flex-start; }
+  .bubbles .side .tr { margin: 0; max-width: 60ch; }
+  /* the verse being recited: a light pink on both bubbles, stronger on the word itself and what it evokes */
+  .bubbles .verse.now .side, .bubbles .verse.now .ar { background: color-mix(in srgb, #f472b6 8%, var(--chrome)); border-color: color-mix(in srgb, #f472b6 45%, transparent); }
+  .bubbles mark, .phon span.said { background: color-mix(in srgb, #f472b6 30%, transparent); color: inherit; border-radius: 6px; box-shadow: 0 0 0 3px color-mix(in srgb, #f472b6 30%, transparent); }
+  .bubbles .ar :global(.w.active) { background: color-mix(in srgb, #f472b6 18%, transparent); border-radius: 12px; }
+  .bubbles .ar :global(.w.active .m) { color: #f472b6; font-weight: 600; }
+  .phon { margin-top: 14px; font-size: var(--tr-size); line-height: 1.8; font-style: italic; color: var(--ink-dim); user-select: text; -webkit-user-select: text; }
   @container (min-width: 860px) {
-    .bubbles .cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; align-items: start; }
-    .bubbles .side { grid-column: 1; grid-row: 1; border-inline-end: 1px solid var(--line); padding-inline-end: 28px; }
+    .bubbles .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+    .bubbles .side { grid-column: 1; grid-row: 1; }
     .bubbles .ar { grid-column: 2; grid-row: 1; }
-    .bubbles .side .tr { margin-top: 0; max-width: none; }
   }
   .bubbles .ar :global(.m) { font-size: calc(var(--tr-size) * 0.85); max-width: 10em; margin-top: 2px; }
   .bubbles .ar :global(.m em) { font-size: 0.85em; }

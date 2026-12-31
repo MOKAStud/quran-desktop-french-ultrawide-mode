@@ -18,7 +18,7 @@
 
   let { ch, v, w, below = false }: { ch: number; v: Verse; w: Word; below?: boolean } = $props();
 
-  const french = $derived(translations.list.find((x) => x.id === settings.translation)?.language === 'French');
+  const french = $derived(settings.translation === 31 || translations.list.find((x) => x.id === settings.translation)?.language === 'French');
   const key = $derived(`${ch}-${v.n}-${w.pos}`);
   let el = $state<HTMLElement>();
   const selected = $derived(ui.pick?.chapter === ch && ui.pick.verse === v.n && ui.pick.pos === w.pos);

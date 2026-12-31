@@ -33,7 +33,7 @@ async function tx<T>(store: Store, mode: IDBTransactionMode, fn: (s: IDBObjectSt
 const audioKey = (reciter: number, chapter: number) => `${reciter}:${chapter}`;
 
 // the 2 marks text whose word meanings follow the translation's language (earlier saves have English ones)
-const textKey = (ch: number, tr: number) => `${ch}:${tr}:2`;
+const textKey = (ch: number, tr: number) => `${ch}:${tr}:3`;
 export const getText = (ch: number, tr: number) =>
   tx<Verse[] | undefined>('text', 'readonly', (s) => s.get(textKey(ch, tr)));
 export const putText = (ch: number, tr: number, v: Verse[]) => tx('text', 'readwrite', (s) => s.put(v, textKey(ch, tr)));

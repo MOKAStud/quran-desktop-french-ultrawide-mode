@@ -64,7 +64,7 @@
   $effect(() => {
     const main = document.querySelector<HTMLElement>('.main');
     if (!main) return;
-    const sync = () => { mainL = main.offsetLeft; mainW = main.offsetWidth; };
+    const sync = () => { mainL = main.offsetLeft + (main.parentElement?.offsetLeft ?? 0); mainW = main.offsetWidth; };
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(main);
@@ -76,7 +76,7 @@
     if (!dock || !bar) return;
     const app = document.querySelector<HTMLElement>('.app');
     if (!app) return;
-    const sync = () => app.style.setProperty('--dock', bar!.offsetHeight + 'px');
+    const sync = () => app.style.setProperty('--dock', bar!.offsetHeight + 18 + 'px');
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(bar);
@@ -190,10 +190,17 @@
 >
   <div class="now">
     <button class="np" onclick={showPlaying} title="Go to the verse being recited" aria-label="Now playing: {player.current?.name_simple ?? ''}{playingVerse ? ', verse ' + playingVerse : ''}. Go to it">
-      <b>{settings.arabicNames ? (player.current?.name_arabic ?? '—') : (player.current?.name_simple ?? '—')}</b>
-      {#if player.loadingAudio}<span class="vs load" role="status" aria-label="Loading the recitation"><Skeleton w="64px" h="10px" /></span>{:else if playingVerse}<span class="vs">Verse {playingVerse}<i>/ {player.current?.verses_count}</i></span>{/if}
-      {#if player.loopVerse}<em>· repeating</em>{/if}
+      <span class="num">{player.current?.id ?? ''}</span>
+      <span class="who">
+        <b data-noi18n>{player.current?.name_simple ?? '—'}</b>
+        <span class="sub2">{player.current ? `${player.current.translated_name.name} · ${player.current.verses_count}` : ''}</span>
+      </span>
+      <span class="cal" data-noi18n dir="rtl">{player.current?.name_arabic ?? ''}</span>
     </button>
+    <div class="meta">
+      {#if player.loadingAudio}<span class="vs load" role="status" aria-label="Loading the recitation"><Skeleton w="64px" h="10px" /></span>{:else if playingVerse}<span class="vs">Verse {playingVerse}</span>{/if}
+      {#if player.loopVerse}<em>· repeating</em>{/if}
+    </div>
     <ReciterPicker compact />
   </div>
 
@@ -287,7 +294,7 @@
   }
   /* Closed, the bar leaves the layout at once (the page above it reflows one time) and slides out over the
      bottom edge. Animating its height instead made the page refit on every frame, which stuttered. */
-  footer.dock { position: absolute; left: var(--mL, 0px); right: 0; bottom: 0; width: auto; margin: 0; align-self: auto; border-radius: 0; border-width: 1px 0 0; box-shadow: none; padding-block: 6px 10px; padding-inline: max(16px, calc((var(--mW, 100%) - 1040px / var(--zoom, 1)) / 2)); }
+  footer.dock { position: absolute; left: calc(var(--mL, 0px) + 14px); right: 14px; bottom: 10px; width: auto; margin: 0; align-self: auto; border-radius: 24px; padding: 8px 18px; }
   footer.float, footer.closed { position: absolute; bottom: 16px; margin: 0; transform: translateX(-50%); left: calc(var(--mL, 0px) + var(--mW, 100%) / 2); }
   footer.closed { transform: translate(-50%, calc(100% + 32px)); opacity: 0; pointer-events: none; }
   .zone { position: absolute; inset: auto 0 0 0; height: 44px; z-index: 29; display: flex; justify-content: center; align-items: flex-end; }
@@ -312,7 +319,6 @@
   .np:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
   .np b { font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vs { font-size: 13.5px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .vs i { font-style: normal; color: var(--muted); margin-left: 3px; }
 
   .btns { grid-column: 1 / -1; grid-row: 1; justify-self: center; display: flex; align-items: center; justify-content: center; gap: 16px; }
   .ctl { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; color: var(--muted); background: transparent; border: 0; transition: background-color 0.15s, color 0.15s, transform 0.2s var(--ease); }
@@ -359,4 +365,21 @@
   footer.slim { grid-template-columns: minmax(0, 1fr); }
   footer.slim .now, footer.slim .tools, footer.slim .btns { grid-column: 1; }
   footer.slim .now { grid-row: 1; } footer.slim .btns { grid-row: 2; } footer.slim .tools { grid-row: 3; justify-content: center; } footer.slim .scrub { grid-row: 4; }
+  .np { align-items: center; gap: 12px; }
+  .num { font-weight: 700; font-size: 15px; min-width: 2.2em; text-align: center; color: var(--muted); }
+  .who { display: flex; flex-direction: column; min-width: 0; }
+  .sub2 { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal { margin-left: auto; padding-left: 14px; font-family: 'KFGQPC Uthmanic Hafs', serif; font-size: 28px; line-height: 1.2; }
+  .np { width: 100%; max-width: 420px; }
+  .now { flex-direction: row; align-items: center; gap: 12px; }
+  .meta { display: flex; flex-direction: column; font-style: normal; white-space: nowrap; }
+  .meta em { font-style: normal; font-size: 12.5px; color: var(--accent); }
+  /* wide screens (Xeneon Edge): one row, so the verses keep the height */
+  @media (min-width: 1700px) {
+    footer:not(.tight) { grid-template-columns: minmax(0, 1fr) auto minmax(280px, 1fr) auto; }
+    footer:not(.tight) .now { grid-column: 1; grid-row: 1; }
+    footer:not(.tight) .btns { grid-column: 2; grid-row: 1; }
+    footer:not(.tight) .scrub { grid-column: 3; grid-row: 1; }
+    footer:not(.tight) .tools { grid-column: 4; grid-row: 1; }
+  }
 </style>

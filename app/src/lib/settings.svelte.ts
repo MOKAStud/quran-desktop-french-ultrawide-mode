@@ -35,7 +35,7 @@ const defaults = {
   highlightPageSurahs: false,
   script: 'mushaf' as Script,
   /** demand: opens when listening, floats and peeks up at the bottom edge; always: docked and always shown; autohide: always available, floats */
-  playerBar: 'demand' as PlayerBar,
+  playerBar: 'always' as PlayerBar,
   wordAudio: true,
   sidebar: true,
   /** width of the surah list in px; dragged on its right edge, kept between 260 and 480 */
@@ -43,7 +43,7 @@ const defaults = {
   volume: 1,
   size: 56,
   spacing: 1.9,
-  translation: 20,
+  translation: 31,
   /** translation and tafsir text size */
   translationSize: 20,
   wordMeaning: 'hover' as WordMeaning,
@@ -53,6 +53,10 @@ const defaults = {
   transliteration: false,
   /** Verse by Verse as one wide bubble per verse, in two columns */
   bubbles: true,
+  /** language of the menus and buttons */
+  lang: 'fr' as 'fr' | 'en',
+  /** full screen or maximized: hide the left column altogether (H) */
+  hideRail: false,
   arabicNames: false,
   speed: 1,
   autoAdvance: true,
@@ -116,6 +120,8 @@ class Settings {
   tafsirOverrides = $state<Record<string, boolean>>(defaults.tafsirOverrides);
   transliteration = $state(defaults.transliteration);
   bubbles = $state(defaults.bubbles);
+  lang = $state(defaults.lang);
+  hideRail = $state(defaults.hideRail);
   arabicNames = $state(defaults.arabicNames);
   speed = $state(defaults.speed);
   autoAdvance = $state(defaults.autoAdvance);
@@ -150,11 +156,13 @@ class Settings {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
       // older versions kept these as separate settings; fold them into the merged ones
       if (saved.follow === undefined) saved.follow = saved.lockPlaying === true ? 'lock' : saved.autoScroll === false ? 'off' : 'follow';
-      if (saved.playerBar === undefined) saved.playerBar = saved.listenBar === 'always' ? (saved.playerHover === false ? 'always' : 'autohide') : saved.playerHover === false ? 'always' : 'demand';
+      if (saved.playerBar === undefined && (saved.listenBar !== undefined || saved.playerHover !== undefined)) saved.playerBar = saved.listenBar === 'always' ? (saved.playerHover === false ? 'always' : 'autohide') : saved.playerHover === false ? 'always' : 'demand';
       // demand + hover off was a bar docked in the layout while listening; 'always' is the only docked value, so it is the closest (it also shows when nothing plays)
       // earlier betas shipped smaller defaults; anyone who never changed them gets the larger ones
       if (saved.translationSize === 18) saved.translationSize = defaults.translationSize;
       if (typeof saved.tafsirSize === 'number') saved.translationSize = Math.max(typeof saved.translationSize === 'number' ? saved.translationSize : defaults.translationSize, saved.tafsirSize);
+      // settings saved before French came with the app: move to it once
+      if (saved.lang === undefined && Object.keys(saved).length) Object.assign(saved, { translation: defaults.translation, playerBar: defaults.playerBar });
       for (const k of Object.keys(defaults) as (keyof SettingsShape)[]) {
         if (k in saved && typeof saved[k] === typeof defaults[k]) (this as Record<string, unknown>)[k] = saved[k];
       }

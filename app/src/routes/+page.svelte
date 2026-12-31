@@ -12,6 +12,7 @@
   import { applyTheme, resolveTheme } from '$lib/themes';
   import { ui } from '$lib/ui.svelte';
   import { updater } from '$lib/updater.svelte';
+  import { applyLanguage } from '$lib/i18n';
   import NetBar from '$lib/components/NetBar.svelte';
   import Sidebar from '$lib/components/Sidebar.svelte';
   import Reader from '$lib/components/Reader.svelte';
@@ -35,6 +36,34 @@
     const artist = player.reciters.find((r) => r.id === player.reciterId)?.name ?? 'Quran';
     import('@tauri-apps/api/core').then(({ invoke }) => invoke('media_state', { playing, title, artist }).catch(() => {}));
   });
+  $effect(() => {
+    const french = settings.lang === 'fr';
+    return untrack(() => applyLanguage(french));
+  });
+
+  // zoom like a web page: Ctrl with + / - / 0, or the mouse wheel
+  function zoomTo(z: number) {
+    settings.uiScale = Math.min(2, Math.max(0.5, Math.round(z * 100) / 100));
+  }
+  function zoomKey(e: KeyboardEvent) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return false;
+    if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') zoomTo(settings.uiScale + 0.1);
+    else if (e.key === '-' || e.code === 'NumpadSubtract' || e.code === 'Minus' || e.code === 'Digit6' && e.key === '-') zoomTo(settings.uiScale - 0.1);
+    else if (e.code === 'Digit0' || e.code === 'Numpad0') zoomTo(1);
+    else return false;
+    e.preventDefault();
+    return true;
+  }
+  onMount(() => {
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey || !e.deltaY) return;
+      e.preventDefault();
+      zoomTo(settings.uiScale + (e.deltaY < 0 ? 0.1 : -0.1));
+    };
+    window.addEventListener('wheel', wheel, { passive: false });
+    return () => window.removeEventListener('wheel', wheel);
+  });
+
   onMount(() => {
     if (!isTauri()) return;
     let off: (() => void) | undefined;
@@ -112,6 +141,7 @@
   }
 
   function keys(e: KeyboardEvent) {
+    if (zoomKey(e)) return;
     const t = e.target as HTMLElement;
     if (ui.welcome || t.matches('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === 'Space') {
@@ -131,6 +161,7 @@
       reader.go(-1);
     } else if (e.key === 'f' || e.key === 'F') ui.toggleFullscreen();
     else if (e.key === 'b' || e.key === 'B') ui.toggleSidebar();
+    else if (e.key === 'h' || e.key === 'H') settings.hideRail = !settings.hideRail;
     else if (e.key === 'p' || e.key === 'P') settings.mode = settings.mode === 'verse' ? 'reading' : 'verse';
     else if (e.key === 't' || e.key === 'T') settings.spread = !settings.spread;
     else if (e.key === 'l' || e.key === 'L') ui.toggleListening();

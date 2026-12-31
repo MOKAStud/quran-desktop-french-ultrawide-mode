@@ -1,4 +1,5 @@
 import * as offline from './offline';
+import { HAMIDULLAH, type FrenchSurah } from './french';
 import { RECITERS, REMOVED_RECITERS } from './reciters';
 import { QURANICAUDIO } from './reciters-qa';
 import { portraitOf } from './reciters-photos';
@@ -152,6 +153,21 @@ async function extrasOf(chapter: number, translation: number, lang: string) {
 export async function fetchVerses(chapter: number, translation: number, lang = 'en'): Promise<Verse[]> {
   // text the provider has corrected since the installer was built (see datasync.svelte.ts) wins over the bundled copy
   const local = (await offline.getFresh(chapter).catch(() => undefined)) ?? (await bundled<Verse[]>(`verses/${chapter}.json`));
+  if (local && lang === 'fr') {
+    const fr = await bundled<FrenchSurah>(`fr/${chapter}.json`);
+    if (fr) {
+      const words = (v: Verse) => v.words.map((w) => ({ ...w, translation: fr.words[`${v.n}-${w.pos}`] ?? w.translation }));
+      try {
+        // another French translation is fetched; the word meanings and Hamidullah are already here
+        const tr = translation === HAMIDULLAH || !translation ? undefined : (await extrasOf(chapter, translation, 'en')).tr;
+        return local.map((v) => ({ ...v, words: words(v), translation: !translation ? undefined : tr ? tr.get(v.n) : fr.verses[v.n] }));
+      } catch {
+        const bare = local.map((v) => ({ ...v, words: words(v), translation: undefined }));
+        partial.add(bare);
+        return bare;
+      }
+    }
+  }
   if (local) {
     const own = !translation || translation === BUNDLED_TRANSLATION;
     if (own && lang === 'en') return translation ? local : local.map((v) => ({ ...v, translation: undefined }));
