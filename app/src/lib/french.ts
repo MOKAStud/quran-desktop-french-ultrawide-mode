@@ -6,7 +6,7 @@ export interface FrenchSurah {
 }
 
 /** Where the French translation sentence says the same thing as a word meaning: [start, end], or null. */
-export function findGloss(sentence: string, gloss: string): [number, number] | null {
+export function findGloss(sentence: string, gloss: string, near = 0): [number, number] | null {
   // accents and case are dropped one character at a time, so positions still match the sentence
   const plain = (s: string) => Array.from(s, (c) => (c.normalize('NFD')[0] ?? c).toLowerCase().replace('’', "'")).join('');
   const hay = plain(sentence);
@@ -15,11 +15,19 @@ export function findGloss(sentence: string, gloss: string): [number, number] | n
   words = words.map((w) => w.replace(/^(l|d)'/, ''));
   while (words.length && small.test(words[0])) words.shift();
   while (words.length && small.test(words[words.length - 1])) words.pop();
+  // longest run of the meaning's words found in the sentence; among several places, the one nearest to
+  // where the Arabic word stands in its verse (`near`, 0 to 1)
   for (let n = words.length; n > 0; n--) {
-    const needle = words.slice(0, n).join(' ');
-    if (needle.length < 3 || small.test(needle)) continue;
-    const m = new RegExp(`(^|[^a-z])(${needle})(?![a-z])`).exec(hay);
-    if (m) return [m.index + m[1].length, m.index + m[0].length];
+    let best: [number, number] | null = null;
+    for (let i = 0; i + n <= words.length; i++) {
+      const run = words.slice(i, i + n);
+      if (small.test(run[0]) || small.test(run[n - 1]) || run.join(' ').length < (n === 1 ? 4 : 3)) continue;
+      for (const m of hay.matchAll(new RegExp(`(?<![a-z])${run.join(' ')}(?![a-z])`, 'g'))) {
+        const off = (at: number) => Math.abs(at / hay.length - near);
+        if (!best || off(m.index) < off(best[0])) best = [m.index, m.index + m[0].length];
+      }
+    }
+    if (best) return best;
   }
   return null;
 }

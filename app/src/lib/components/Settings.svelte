@@ -995,7 +995,8 @@
             <li>Manrope by Mikhail Sharanda — SIL Open Font License 1.1</li>
             <li>Inter by Rasmus Andersson — SIL Open Font License 1.1</li>
             <li>Icons: Lucide — ISC License</li>
-            <li>Surah name calligraphy and Madinah surah frame: QUL by Tarteel (qul.tarteel.ai)</li>
+            <li data-noi18n>Mot à mot français : QuranWBW.com (Dr Usama Nonnenmacher), via QUL (Tarteel), utilisé avec autorisation. Traduction : Muhammad Hamidullah, via Quran.com.</li>
+        <li>Surah name calligraphy and Madinah surah frame: QUL by Tarteel (qul.tarteel.ai)</li>
           </ul>
       </div>
       <a class="row link" href="https://qurandesktop.pages.dev" target="_blank" rel="noreferrer">

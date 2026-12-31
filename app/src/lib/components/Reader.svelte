@@ -43,7 +43,7 @@
   function evoked(v: { n: number; translation?: string; words: { pos: number; translation: string }[] }) {
     const text = v.translation ?? '';
     const gloss = saying?.verse === v.n ? v.words.find((w) => w.pos === saying.pos)?.translation : undefined;
-    const at = gloss ? findGloss(text, gloss) : null;
+    const at = gloss ? findGloss(text, gloss, (saying!.pos - 1) / v.words.length) : null;
     return at ? [text.slice(0, at[0]), text.slice(at[0], at[1]), text.slice(at[1])] : [text, '', ''];
   }
   const tafsirFallback = $derived(!!settings.tafsirEdition && tafsirs.get(settings.tafsirEdition)?.language_name.toLowerCase() !== selectedTranslationLanguage.toLowerCase());
