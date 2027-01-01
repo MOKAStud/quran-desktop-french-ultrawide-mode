@@ -19,10 +19,10 @@
   });
 </script>
 
-{#if ui.rail && settings.hideRail}
-  <button class="reveal" onclick={() => (settings.hideRail = false)} aria-label="Show the column (H)" title="Show the column (H)">›</button>
+{#if ui.rail && settings.hideColumn}
+  <button class="reveal" onclick={() => (settings.hideColumn = false)} aria-label="Show the column (H)" title="Show the column (H)">›</button>
 {/if}
-<header class="bar" class:rail={ui.rail} class:hidden={ui.rail && settings.hideRail} data-tauri-drag-region>
+<header class="bar" class:rail={ui.rail} class:hidden={ui.rail && settings.hideColumn} data-tauri-drag-region>
   <div class="left" data-tauri-drag-region>
     <button class="tool" class:active={settings.sidebar} onclick={() => ui.toggleSidebar()} aria-label="Toggle surah list (B)" aria-pressed={settings.sidebar} title="Surah list (B)">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" />{#if settings.sidebar}<path d="M5 3h4v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="currentColor" stroke="none" opacity=".3" />{/if}</svg>
@@ -36,7 +36,8 @@
       </button>
     </div>
     {#if ui.rail}
-      <button class="tool" onclick={() => (settings.hideRail = true)} aria-label="Hide this column (H)" title="Hide this column (H)">‹‹</button>
+      <button class="tool" onclick={() => (settings.hideColumn = true)} aria-label="Hide this column (H)" title="Hide this column (H)">‹‹</button>
+      <small data-noi18n>v3</small>
     {/if}
     <span class="brand" data-tauri-drag-region>Quran<i class="beta">Beta</i></span>
   </div>

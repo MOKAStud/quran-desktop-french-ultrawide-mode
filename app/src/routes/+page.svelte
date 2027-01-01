@@ -161,7 +161,7 @@
       reader.go(-1);
     } else if (e.key === 'f' || e.key === 'F') ui.toggleFullscreen();
     else if (e.key === 'b' || e.key === 'B') ui.toggleSidebar();
-    else if (e.key === 'h' || e.key === 'H') settings.hideRail = !settings.hideRail;
+    else if (e.key === 'h' || e.key === 'H') settings.hideColumn = !settings.hideColumn;
     else if (e.key === 'p' || e.key === 'P') settings.mode = settings.mode === 'verse' ? 'reading' : 'verse';
     else if (e.key === 't' || e.key === 'T') settings.spread = !settings.spread;
     else if (e.key === 'l' || e.key === 'L') ui.toggleListening();

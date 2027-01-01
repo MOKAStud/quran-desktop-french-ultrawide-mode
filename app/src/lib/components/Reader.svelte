@@ -1043,7 +1043,7 @@
         </article>
       {:else}
         <!-- verse by verse -->
-        <div class="verses hl-sweep" class:bubbles>
+        <div class="verses hl-sweep" class:bubbles data-panes={settings.panes}>
           {#each player.verses.slice(0, upto) as v (v.n)}
             {@const saved = bookmarks.has(player.chapter, v.n)}
             <section class="verse" id="v-{v.n}" class:target={ui.target === v.n} class:now={activeVerse === v.n || (ui.pick?.verse === v.n)}>
@@ -1235,10 +1235,12 @@
   .bubbles .side span { -webkit-text-stroke: 0.045em transparent; transition: color 0.8s ease, -webkit-text-stroke-color 0.8s ease, text-shadow 0.8s ease; }
   .bubbles .side span.said { color: var(--accent); -webkit-text-stroke-color: var(--accent); text-shadow: 0 0 14px color-mix(in oklab, var(--accent) 45%, transparent); transition-duration: 0.35s; }
   .phon { margin-top: 14px; font-size: var(--tr-size); line-height: 1.8; font-style: italic; color: var(--ink-dim); user-select: text; -webkit-user-select: text; }
+  .bubbles[data-panes='fr'] .ar, .bubbles[data-panes='ar'] .side { display: none; }
+  .bubbles:not([data-panes='both']) .cols > * { grid-column: 1 / -1; }
   @container (min-width: 860px) {
     .bubbles .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
-    .bubbles .side { grid-column: 1; grid-row: 1; }
-    .bubbles .ar { grid-column: 2; grid-row: 1; }
+    .bubbles[data-panes='both'] .side { grid-column: 1; grid-row: 1; }
+    .bubbles[data-panes='both'] .ar { grid-column: 2; grid-row: 1; }
   }
   .bubbles .ar :global(.m) { font-size: calc(var(--tr-size) * 0.85); max-width: 10em; margin-top: 2px; }
   .bubbles .ar :global(.m em) { font-size: 0.85em; }

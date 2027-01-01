@@ -237,6 +237,13 @@
   </div>
 
   <div class="tools">
+    {#if settings.bubbles && settings.mode === 'verse'}
+      <div class="panes" role="radiogroup" aria-label="Bubbles shown">
+        {#each [['both', 'Tout'], ['fr', 'Français'], ['ar', 'Arabe']] as const as [id, name] (id)}
+          <button role="radio" aria-checked={settings.panes === id} onclick={() => (settings.panes = id)} data-noi18n>{name}</button>
+        {/each}
+      </div>
+    {/if}
     <button class="chip rep" class:on={settings.repeatSurah} onclick={() => (settings.repeatSurah = !settings.repeatSurah)} aria-pressed={settings.repeatSurah} title={settings.repeatSurah ? 'Repeating this surah. Click to stop' : 'Repeat this surah'} aria-label="Repeat this surah">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg>
     </button>
@@ -382,4 +389,7 @@
     footer:not(.tight) .scrub { grid-column: 3; grid-row: 1; }
     footer:not(.tight) .tools { grid-column: 4; grid-row: 1; }
   }
+  .panes { display: flex; gap: 2px; padding: 3px; border-radius: var(--r-md); background: var(--ink-6); }
+  .panes button { height: 32px; padding: 0 10px; border-radius: var(--r-sm); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .panes button[aria-checked='true'] { background: var(--on-bg); color: var(--on-fg); }
 </style>

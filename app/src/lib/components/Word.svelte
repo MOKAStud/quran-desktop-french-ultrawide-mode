@@ -75,7 +75,7 @@
     pickWord(v.n, w.pos, ch);
   }}
   onkeydown={(e) => e.key === 'Enter' && sayWord(v.n, w.pos, ch)}
-><span class="t" class:g={glyph} style:font-family={family} data-t={text}>{#if tajweed}{@html tajweedHtml(w.taj)}{:else}{text}{/if}</span>{#if below}<span class="m">{w.translation}{#if settings.transliteration}<em>{french ? frenchPhonetic(w.transliteration) : w.transliteration}</em>{/if}</span>{/if}</span>
+><span class="t" class:g={glyph} style:font-family={family} data-t={text}>{#if tajweed}{@html tajweedHtml(w.taj)}{:else}{text}{/if}</span>{#if below}<span class="m">{w.translation}{#if settings.transliteration || settings.bubbles}<em>{french ? frenchPhonetic(w.transliteration) : w.transliteration}</em>{/if}</span>{/if}</span>
 
 <style>
   .w { cursor: pointer; border-radius: 0.2em; padding: 0 0.03em; transition: color 0.3s, background-color 0.3s; display: inline-block; white-space: nowrap; }

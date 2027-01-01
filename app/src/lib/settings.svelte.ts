@@ -55,8 +55,10 @@ const defaults = {
   bubbles: true,
   /** language of the menus and buttons */
   lang: 'fr' as 'fr' | 'en',
-  /** full screen or maximized: hide the left column altogether (H) */
-  hideRail: false,
+  /** full screen or maximized: hide the left column (H) */
+  hideColumn: true,
+  /** which bubbles to show: both, the French one, or the Arabic one */
+  panes: 'both' as 'both' | 'fr' | 'ar',
   arabicNames: false,
   speed: 1,
   autoAdvance: true,
@@ -121,7 +123,8 @@ class Settings {
   transliteration = $state(defaults.transliteration);
   bubbles = $state(defaults.bubbles);
   lang = $state(defaults.lang);
-  hideRail = $state(defaults.hideRail);
+  hideColumn = $state(defaults.hideColumn);
+  panes = $state(defaults.panes);
   arabicNames = $state(defaults.arabicNames);
   speed = $state(defaults.speed);
   autoAdvance = $state(defaults.autoAdvance);

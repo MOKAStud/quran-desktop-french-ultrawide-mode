@@ -506,8 +506,8 @@
       <div class="row">
         <div class="label"><h3>Left column in full screen</h3><p>Press H to hide or show it.</p></div>
         <div class="seg">
-          <button class:on={!settings.hideRail} onclick={() => (settings.hideRail = false)}>Show</button>
-          <button class:on={settings.hideRail} onclick={() => (settings.hideRail = true)}>Hide</button>
+          <button class:on={!settings.hideColumn} onclick={() => (settings.hideColumn = false)}>Show</button>
+          <button class:on={settings.hideColumn} onclick={() => (settings.hideColumn = true)}>Hide</button>
         </div>
       </div>
       <div class="row">
