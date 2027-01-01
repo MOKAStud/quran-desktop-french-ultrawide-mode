@@ -18,6 +18,7 @@ export const RECITERS: Reciter[] = [
   { id: 159, rid: 25, name: "Maher al-Muaiqly", style: "Murattal", photo: "images/reciters/25/Maher-al-Muaiqly-profile.png", approx: true },
   { id: 6, rid: 5, name: "Mahmoud Khalil Al-Husary", style: "Murattal", photo: "images/reciters/5/mahmoud-khalil-al-hussary-profile.png" },
   { id: 7, rid: 6, name: "Mishari Rashid al-`Afasy", style: "Murattal", photo: "images/reciters/6/mishary-rashid-alafasy-profile.jpeg" },
+  { id: 173, rid: 6, name: "Mishari Rashid al-`Afasy (2)", style: "Murattal", photo: "images/reciters/6/mishary-rashid-alafasy-profile.jpeg", approx: true },
   { id: 9, rid: 7, name: "Mohamed Siddiq al-Minshawi", style: "Murattal", photo: "images/reciters/7/mohamed-siddiq-el-minshawi-profile.jpeg" },
   { id: 13, rid: 12, name: "Sa'ad al-Ghamdi", style: "Murattal", photo: "images/reciters/16/saad-al-ghamdi-profile.png", approx: true },
   { id: 10, rid: 8, name: "Sa'ud ash-Shuraim", style: "Murattal", photo: "images/reciters/8/saoud-shuraim-profile.jpeg" },
@@ -27,4 +28,4 @@ export const RECITERS: Reciter[] = [
 ];
 
 /** Recitations that were taken out of the list, and the one each is replaced by for anyone who had it chosen. */
-export const REMOVED_RECITERS: Record<number, number> = { 1: 2, 173: 7 };
+export const REMOVED_RECITERS: Record<number, number> = { 1: 2 };

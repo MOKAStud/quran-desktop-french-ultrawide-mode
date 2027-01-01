@@ -61,6 +61,10 @@ const defaults = {
   amoled: false,
   /** glass look for the verse cards and bars */
   glass: false,
+  /** how see-through the player bar is with the Liquid Glass look */
+  barStyle: 'blur' as 'blur' | 'solid' | 'clear',
+  /** each surah reopens with the reciter last used for it */
+  rememberReciter: true,
   /** settings revision, to move earlier installs to new defaults once */
   rev: 4,
   /** which bubbles to show: both, the French one, or the Arabic one */
@@ -132,6 +136,8 @@ class Settings {
   columnHidden = $state(defaults.columnHidden);
   amoled = $state(defaults.amoled);
   glass = $state(defaults.glass);
+  barStyle = $state(defaults.barStyle);
+  rememberReciter = $state(defaults.rememberReciter);
   rev = $state(defaults.rev);
   panes = $state(defaults.panes);
   arabicNames = $state(defaults.arabicNames);

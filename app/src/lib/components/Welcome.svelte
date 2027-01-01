@@ -10,6 +10,13 @@
   import { deviceRegion } from '$lib/region.svelte';
   import { ui } from '$lib/ui.svelte';
 
+  let asked = $state(false);
+  function chooseLang(l: 'fr' | 'en') {
+    settings.lang = l;
+    setTranslation(l === 'fr' ? 31 : 20);
+    suggested = true;
+    asked = true;
+  }
   const STEPS = ['Look', 'Reading', 'Translation', 'Ready'] as const;
   let step = $state(0);
   let card = $state<HTMLElement>();
@@ -100,7 +107,16 @@
       <button class="skip" onclick={finish}>Skip setup</button>
     </header>
 
-    {#if step === 0}
+    {#if !asked}
+      <div class="langstep" data-noi18n>
+        <h2 id="w-t">Français ou English ?</h2>
+        <p class="sub">Choisissez la langue de l'application · Choose the app language</p>
+        <div class="modes">
+          <button class="mode" onclick={() => chooseLang('fr')}><b>Français</b><span>Menus et traduction en français (Hamidullah).</span></button>
+          <button class="mode" onclick={() => chooseLang('en')}><b>English</b><span>Menus and translation in English.</span></button>
+        </div>
+      </div>
+    {:else if step === 0}
       <h2 id="w-t">Welcome. Choose how it looks.</h2>
       <p class="sub">Everything here can be changed later in Settings, the gear at the top right.</p>
       <div class="row auto" role="radiogroup" aria-label="Match system theme">
@@ -143,7 +159,7 @@
       </div>
     {:else if step === 2}
       <h2 id="w-t">Choose your translation language</h2>
-      <p class="sub">This is the language of the <b>translation</b> shown under each verse and of the word-by-word meanings. It does not change the app itself, which stays in English.</p>
+      <p class="sub">This is the language of the <b>translation</b> shown under each verse and of the word-by-word meanings. The app language can be changed in Settings, under Appearance.</p>
       {#if translations.list.length}
         <div class="duo">
           <section aria-label="Translation language">
@@ -184,7 +200,7 @@
           </section>
         </div>
       {:else}
-        <p class="note">The list of translations needs an internet connection. English (Saheeh International) is set for now; you can choose another in Settings later.</p>
+        <p class="note">The list of translations needs an internet connection. The default translation is set for now; you can choose another in Settings later.</p>
       {/if}
       <h3>Word-by-word meanings</h3>
       <div class="row" role="radiogroup" aria-label="Word meanings">
@@ -231,7 +247,7 @@
       </ul>
     {/if}
 
-    <footer>
+    <footer hidden={!asked}>
       {#if step > 0}<button class="ghost" onclick={() => go(step - 1)}>Back</button>{:else}<span></span>{/if}
       {#if step < STEPS.length - 1}
         <button class="pri" onclick={() => go(step + 1)}>Next</button>
@@ -335,4 +351,5 @@
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (max-width: 1000px) { .themes { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 760px) { .guide { grid-template-columns: 1fr; } .ready { flex-direction: column; align-items: flex-start; } .duo { grid-template-columns: 1fr; } .themes { grid-template-columns: repeat(2, 1fr); } .scripts { grid-template-columns: repeat(2, 1fr); } .modes { grid-template-columns: 1fr; } }
+  footer[hidden] { display: none; }
 </style>

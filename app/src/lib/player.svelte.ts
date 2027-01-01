@@ -267,6 +267,7 @@ class Player {
 
   async load(chapter: number, autoplay: boolean) {
     if (!this.replaying && chapter !== this.chapter && this.at >= 0) this.record(chapter);
+    this.applyReciter(chapter);
     const token = ++this.token;
     this.fetchingAudio = false;
     this.buffering = false;
@@ -318,6 +319,22 @@ class Player {
     } finally {
       if (token === this.token) this.loading = false;
     }
+  }
+
+  private reciterMap(): Record<string, number> {
+    try {
+      return JSON.parse(localStorage.getItem('quran.surahReciter') ?? '{}') ?? {};
+    } catch {
+      return {};
+    }
+  }
+  private keepReciter(chapter: number, id: number) {
+    localStorage.setItem('quran.surahReciter', JSON.stringify({ ...this.reciterMap(), [chapter]: id }));
+  }
+  /** a surah heard before comes back with its reciter; the others keep the one chosen last */
+  private applyReciter(chapter: number) {
+    const saved = settings.rememberReciter ? this.reciterMap()[chapter] : undefined;
+    this.reciterId = saved ?? read(LS.reciter, 7);
   }
 
   /** Fetch the recitation (word timings and audio address) the first time it is needed. */
@@ -505,6 +522,7 @@ class Player {
     }
     this.reciterId = id;
     localStorage.setItem(LS.reciter, String(id));
+    this.keepReciter(this.chapter, id);
     await this.load(this.chapter, false);
     if (!target || !(await this.prepareAudio())) return;
     const t = this.audio?.timings ?? [];
@@ -521,6 +539,7 @@ class Player {
   async toggle() {
     ui.listening = true;
     if (this.el.paused) {
+      this.keepReciter(this.chapter, this.reciterId);
       this.playing = true;
       if (!(await this.prepareAudio())) return void (this.playing = false);
       this.el.play().catch(() => (this.playing = false));

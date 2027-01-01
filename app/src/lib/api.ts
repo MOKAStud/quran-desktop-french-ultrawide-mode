@@ -256,7 +256,7 @@ export async function fetchChapterAudio(reciter: number, chapter: number): Promi
   for (const t of d.audio_file.timestamps ?? []) {
     const verse = Number(t.verse_key.split(':')[1]);
     spans.push({ verse, start: t.timestamp_from, end: t.timestamp_to });
-    for (const [pos, start, end] of t.segments) timings.push({ verse, pos, start, end });
+    for (const [pos, start, end] of t.segments ?? []) timings.push({ verse, pos, start, end });
   }
   timings.sort((a, b) => a.start - b.start);
   return { url: d.audio_file.audio_url, timings, spans };

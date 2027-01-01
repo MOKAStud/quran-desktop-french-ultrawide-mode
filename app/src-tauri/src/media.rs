@@ -253,7 +253,7 @@ mod system {
         let (tx, rx) = mpsc::channel::<Msg>();
         *TX.lock().unwrap() = Some(tx);
         std::thread::spawn(move || {
-            let config = PlatformConfig { dbus_name: "quran_desktop", display_name: "Quran", hwnd: None };
+            let config = PlatformConfig { dbus_name: "quran_desktop", display_name: "Le Saint Coran", hwnd: None };
             let Ok(mut controls) = MediaControls::new(config) else { return };
             let handle = app.clone();
             let _ = controls.attach(move |event| {

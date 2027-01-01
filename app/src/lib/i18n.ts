@@ -8,12 +8,22 @@ const SKIP = '.ar, .tr, .phon, .tflow p, .tafsir-text p, .m, script, style, text
 const ATTRS = ['title', 'aria-label', 'placeholder'];
 const extra: Record<string, string> = {};
 
+// dictionary entries with {} stand for sentences that carry a name or a number
+const TEMPLATES: [RegExp, string][] = Object.entries(FR)
+  .filter(([en]) => en.includes('{}'))
+  .sort(([a], [b]) => b.replaceAll('{}', '').length - a.replaceAll('{}', '').length)
+  .map(([en, fr]) => {
+    let n = 0;
+    const re = en.split('{}').map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)');
+    return [new RegExp(`^${re}$`), fr.replace(/\{\}/g, () => `$${++n}`)];
+  });
+
 function translate(s: string): string {
   const key = s.trim().replace(/\s+/g, ' ');
   if (!key) return s;
   const hit = FR[key] ?? extra[key];
   if (hit !== undefined) return s.replace(s.trim(), () => hit);
-  for (const [re, out] of PATTERNS) {
+  for (const [re, out] of [...PATTERNS, ...TEMPLATES]) {
     const m = key.match(re);
     if (m) return s.replace(s.trim(), () => out.replace(/\$(\d)/g, (_, i) => translate(m[+i] ?? '')));
   }

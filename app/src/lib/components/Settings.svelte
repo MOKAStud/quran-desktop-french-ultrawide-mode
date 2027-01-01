@@ -67,6 +67,10 @@
     { area: 'mushaf', title: 'Highlight bookmarks', text: 'ornament marker verse end' },
     { area: 'mushaf', title: 'Highlight all surahs on the page', text: 'surah list sidebar current page highlight' },
     { area: 'listening', title: 'Player bar', text: 'listening player always on demand dock auto-hide hover bottom edge' },
+    { area: 'listening', title: 'Remember the reciter per surah', text: 'memory memorisation afasy last used preferred' },
+    { area: 'appearance', title: 'AMOLED black', text: 'amoled true black dark' },
+    { area: 'appearance', title: 'Liquid Glass', text: 'glass blur transparent' },
+    { area: 'appearance', title: 'Player bar look', text: 'player bar frosted solid clear readable' },
     { area: 'listening', title: 'Reciter', text: 'qari sheikh voice recitation' },
     { area: 'listening', title: 'Playback speed', text: 'faster slower rate' },
     { area: 'listening', title: 'Play the next surah', text: 'auto advance continue' },
@@ -96,7 +100,7 @@
   ];
   // the settings behind each row, so a row can say it was changed and go back to its default
   const ROW_KEYS: Record<string, (keyof SettingsShape)[]> = {
-    'Theme': ['theme'], 'Interface size': ['uiScale'], 'Surah names in Arabic': ['arabicNames'],
+    'Theme': ['theme'], 'AMOLED black': ['amoled'], 'Liquid Glass': ['glass'], 'Player bar look': ['barStyle'], 'Remember the reciter per surah': ['rememberReciter'], 'Interface size': ['uiScale'], 'Surah names in Arabic': ['arabicNames'],
     'Mushaf': ['script', 'pageType'], 'Page layout': ['pageType'], 'Text size': ['size'], 'Line spacing': ['spacing'],
     'Open in': ['mode'], 'Continue where I left off': ['resume'], 'Translation': ['translation'], 'Translation and tafsir text size': ['translationSize'], 'Word meanings': ['wordMeaning'], 'Transliteration': ['transliteration'],
     'Page look': ['pageLook'], 'Page flow': ['flow'], 'Two-page spread': ['spread'], 'Continuous book': ['continuous'], 'Page info': ['showPageInfo'], 'Highlight bookmarks': ['highlightBookmarks'], 'Highlight all surahs on the page': ['highlightPageSurahs'],
@@ -481,6 +485,18 @@
     {:else if ui.area === 'appearance'}
       <h3 class="grp">Colour</h3>
       <div class="card">
+      <div class="row">
+        <div class="label"><h3>AMOLED black</h3>{@render rst('AMOLED black')}<p>True black backgrounds. The accent colour still follows your theme.</p></div>
+        <div class="seg"><button class:on={settings.amoled === false} onclick={() => (settings.amoled = false)}>Off</button><button class:on={settings.amoled === true} onclick={() => (settings.amoled = true)}>On</button></div>
+      </div>
+      <div class="row">
+        <div class="label"><h3>Liquid Glass</h3>{@render rst('Liquid Glass')}<p>Glass look for the verse cards and the bars.</p></div>
+        <div class="seg"><button class:on={settings.glass === false} onclick={() => (settings.glass = false)}>Off</button><button class:on={settings.glass === true} onclick={() => (settings.glass = true)}>On</button></div>
+      </div>
+      <div class="row">
+        <div class="label"><h3>Player bar look</h3>{@render rst('Player bar look')}<p>With Liquid Glass: how much shows through the player bar.</p></div>
+        <div class="seg"><button class:on={settings.barStyle === 'blur'} onclick={() => (settings.barStyle = 'blur')}>Frosted</button><button class:on={settings.barStyle === 'solid'} onclick={() => (settings.barStyle = 'solid')}>Solid</button><button class:on={settings.barStyle === 'clear'} onclick={() => (settings.barStyle = 'clear')}>Clear</button></div>
+      </div>
       <div class="row wide">
         <div class="label"><h3>Theme</h3>{@render rst('Theme')}<p>{THEMES.length} palettes, each tuned for comfortable contrast. Auto follows your system.</p></div>
         <div class="autoRow"><button class="chipauto" class:on={settings.theme === 'auto'} onclick={() => (settings.theme = 'auto')}>Match system (light or dark)</button></div>
@@ -691,6 +707,10 @@
       <div class="row">
         <div class="label"><h3>Reciter</h3><p>Switching keeps your place in the surah.</p></div>
         <div class="rp-wrap"><ReciterPicker /></div>
+      </div>
+      <div class="row">
+        <div class="label"><h3>Remember the reciter per surah</h3>{@render rst('Remember the reciter per surah')}<p>Each surah reopens with the reciter you last used to listen to it. Handy for memorising.</p></div>
+        <div class="seg"><button class:on={settings.rememberReciter === false} onclick={() => (settings.rememberReciter = false)}>Off</button><button class:on={settings.rememberReciter === true} onclick={() => (settings.rememberReciter = true)}>On</button></div>
       </div>
       <div class="row">
         <div class="label"><h3>Playback speed</h3>{@render rst('Playback speed')}<p>Pitch is preserved.</p></div>
@@ -989,6 +1009,9 @@
       </div>
 <h3 class="grp">About</h3>
       <div class="card">
+      <div class="row about notice" data-noi18n>
+        <div class="label"><p>⚠ Attention - Cette version a été modifiée par Mohamed Konaté (<a href="mailto:mohamed@mokastudio.fr">mohamed@mokastudio.fr</a>) pour en proposer une version en français avec une UI/UX améliorée (selon ses goûts). Tout crédit revient donc au développeur Fahim Shahriar. Barak'Allahu Fik au frère pour son travail. Ne l'oubliez pas dans vos prières. ⚠</p></div>
+      </div>
       <div class="row about">
         <div class="label"><h3>A quieter space for reading and listening.</h3><p>Free and open source, with no ads or locked features. This beta is built on the ideas of <a href="https://github.com/quran/quran_android" target="_blank" rel="noreferrer">Quran for Android</a>. Quran text, timings and audio are provided by the Quran.com public API.</p></div>
         <ul class="credits" aria-label="Credits">
@@ -1244,4 +1267,5 @@
   .script :global(.tj-ham_wasl), .script :global(.tj-laam_shamsiyah), .preview :global(.tj-ham_wasl), .preview :global(.tj-laam_shamsiyah) { color: var(--ink-faint); }
   .script :global(.tj-madda_normal), .preview :global(.tj-madda_normal) { color: #e0803a; }
   .script :global(.tj-madda_permissible), .preview :global(.tj-madda_permissible) { color: #e0a23a; }
+  .about.notice p { font-size: 14.5px; line-height: 1.6; color: var(--ink); font-weight: 600; }
 </style>

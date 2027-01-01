@@ -913,8 +913,6 @@
       <label class="pick"><span>Tafsir</span><TafsirPicker compact onpick={selectTafsirEdition} onauto={followTranslationTafsir} /></label>
       {#if tafsirFallback}<small class="tafsir-note">Using {tafsirs.get(settings.tafsirEdition)?.language_name} tafsir</small>{/if}
       <button class="bubble-toggle" class:on={settings.bubbles} aria-pressed={settings.bubbles} title="One bubble per verse, in two columns" onclick={() => (settings.bubbles = !settings.bubbles)}>Bulles</button>
-      <button class="bubble-toggle" class:on={settings.amoled} aria-pressed={settings.amoled} onclick={() => (settings.amoled = !settings.amoled)}>AMOLED</button>
-      <button class="bubble-toggle" class:on={settings.glass} aria-pressed={settings.glass} onclick={() => (settings.glass = !settings.glass)}>Liquid Glass</button>
       {#if !settings.bubbles}
       <div class="seg" role="radiogroup" aria-label="Word meanings">
         {#each MEANINGS as m (m.id)}

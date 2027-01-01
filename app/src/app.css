@@ -139,4 +139,9 @@ main, .view, aside ul { overscroll-behavior: contain; }
 }
 :root[data-glass] .bubbles .verse.now { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 /* only the bars blur what is behind them: blurring hundreds of verse cards would make scrolling stutter */
-:root[data-glass] .app footer { backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); }
+:root[data-glass] .app footer { backdrop-filter: blur(22px) saturate(1.6); }
+
+/* Liquid Glass player bar: readable by default, solid or very clear on request */
+:root[data-glass] .app footer { background: color-mix(in srgb, var(--chrome) 86%, transparent); backdrop-filter: blur(48px) saturate(1.5); }
+:root[data-glass][data-bar='solid'] .app footer { background: var(--chrome); backdrop-filter: none; }
+:root[data-glass][data-bar='clear'] .app footer { background: color-mix(in srgb, var(--chrome) 30%, transparent); backdrop-filter: blur(22px) saturate(1.6); }

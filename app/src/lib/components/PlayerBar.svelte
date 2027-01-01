@@ -376,7 +376,8 @@
   footer.slim .now { grid-row: 1; } footer.slim .btns { grid-row: 2; } footer.slim .tools { grid-row: 3; justify-content: center; } footer.slim .scrub { grid-row: 4; }
   .np { align-items: center; gap: 12px; }
   .num { font-weight: 700; font-size: 15px; min-width: 2.2em; text-align: center; color: var(--muted); }
-  .who { display: flex; flex-direction: column; min-width: 0; }
+  .who { display: flex; flex-direction: column; min-width: 120px; }
+  @media (max-width: 2199px) { .cal { display: none; } }
   .sub2 { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cal { margin-left: auto; padding-left: 14px; font-family: 'KFGQPC Uthmanic Hafs', serif; font-size: 28px; line-height: 1.2; }
   .np { width: 100%; max-width: 420px; }

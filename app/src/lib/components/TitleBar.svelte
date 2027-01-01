@@ -37,9 +37,9 @@
     </div>
     {#if ui.rail}
       <button class="tool" onclick={() => (settings.columnHidden = true)} aria-label="Hide this column (H)" title="Hide this column (H)">‹‹</button>
-      <small data-noi18n>v4</small>
+      <small data-noi18n>v5</small>
     {/if}
-    <span class="brand" data-tauri-drag-region>Quran<i class="beta">Beta</i></span>
+    <span class="brand" data-tauri-drag-region data-noi18n>Le Saint Coran</span>
   </div>
 
   <div class="center" data-tauri-drag-region>
@@ -105,7 +105,6 @@
   .left { gap: 4px; padding-left: 8px; }
   .right { justify-content: flex-end; gap: 4px; padding-right: 0; }
   .brand { font-size: 13.5px; font-weight: 600; color: var(--muted); padding: 0 8px; pointer-events: none; }
-  .beta { font-style: normal; margin-left: 7px; padding: 1px 6px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
   .hist { display: flex; gap: 2px; margin: 0; padding: 0; }
   /* a narrow window (or a large interface size) drops the app name to keep the controls clear */
   @container (max-width: 900px) { .brand { display: none; } .seg button { padding: 0 10px; } }

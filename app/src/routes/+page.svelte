@@ -96,6 +96,7 @@
     const t = settings.amoled && !picked.dark ? resolveTheme('night', true) : picked;
     document.documentElement.toggleAttribute('data-amoled', settings.amoled);
     document.documentElement.toggleAttribute('data-glass', settings.glass);
+    document.documentElement.dataset.bar = settings.barStyle;
     applyTheme(t);
     document.documentElement.dataset.theme = t.id;
   });
