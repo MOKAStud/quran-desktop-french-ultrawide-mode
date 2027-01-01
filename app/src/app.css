@@ -155,3 +155,34 @@ main, .view, aside ul { overscroll-behavior: contain; }
   .app header.bar .seg button { white-space: nowrap; }
   .app header.bar .seg svg { display: none; }
 }
+
+/* phones: nothing may be wider than the screen, or Android zooms the whole page out */
+@media (max-width: 700px) {
+  html, body { width: 100%; max-width: 100%; overflow: hidden; }
+  .app .sub { max-width: calc(100% - 16px); overflow-x: auto; justify-content: flex-start; }
+  .app footer { grid-template-columns: minmax(0, 1fr) !important; width: calc(var(--mW, 100%) - 12px) !important; padding: 8px 10px !important; max-height: 60%; }
+  .app footer > * { grid-column: 1 !important; grid-row: auto !important; min-width: 0 !important; max-width: 100%; }
+  .app footer .tools { flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .app footer .btns { justify-content: center; }
+  .app footer .cal { display: none; }
+  .scrim .card { max-width: calc(100vw - 16px); max-height: calc(100% - 16px); padding-left: 16px; padding-right: 16px; }
+  .scrim .card footer { z-index: 3; }
+}
+@media (max-width: 700px) {
+  /* settings: sections as a strip on top, content below */
+  .app .settings { flex-direction: column; }
+  .app .settings > :not(.view) { width: 100% !important; max-width: 100%; flex: none; max-height: 34%; overflow-y: auto; }
+  .app .settings .view { padding: 0 10px 48px; }
+  .app .settings .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* welcome */
+  .scrim .card { overflow-x: hidden; }
+  .scrim .card ol { flex-wrap: wrap; row-gap: 6px; }
+  .scrim .card .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* player: the reciter goes under the surah name */
+  .app footer .now { flex-wrap: wrap; justify-content: center; row-gap: 2px; }
+}
+@media (max-width: 700px) {
+  .scrim .card .themes .sw .ink { font-size: 14px; white-space: nowrap; }
+  /* keep clear of the status and navigation bars */
+  .app { box-sizing: border-box; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+}
