@@ -19,10 +19,10 @@
   });
 </script>
 
-{#if ui.rail && settings.hideColumn}
-  <button class="reveal" onclick={() => (settings.hideColumn = false)} aria-label="Show the column (H)" title="Show the column (H)">›</button>
+{#if ui.rail && settings.columnHidden}
+  <button class="reveal" onclick={() => (settings.columnHidden = false)} aria-label="Show the column (H)" title="Show the column (H)">☰</button>
 {/if}
-<header class="bar" class:rail={ui.rail} class:hidden={ui.rail && settings.hideColumn} data-tauri-drag-region>
+<header class="bar" class:rail={ui.rail} class:hidden={ui.rail && settings.columnHidden} data-tauri-drag-region>
   <div class="left" data-tauri-drag-region>
     <button class="tool" class:active={settings.sidebar} onclick={() => ui.toggleSidebar()} aria-label="Toggle surah list (B)" aria-pressed={settings.sidebar} title="Surah list (B)">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" />{#if settings.sidebar}<path d="M5 3h4v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="currentColor" stroke="none" opacity=".3" />{/if}</svg>
@@ -36,8 +36,8 @@
       </button>
     </div>
     {#if ui.rail}
-      <button class="tool" onclick={() => (settings.hideColumn = true)} aria-label="Hide this column (H)" title="Hide this column (H)">‹‹</button>
-      <small data-noi18n>v3</small>
+      <button class="tool" onclick={() => (settings.columnHidden = true)} aria-label="Hide this column (H)" title="Hide this column (H)">‹‹</button>
+      <small data-noi18n>v4</small>
     {/if}
     <span class="brand" data-tauri-drag-region>Quran<i class="beta">Beta</i></span>
   </div>
@@ -140,7 +140,7 @@
 
   .slot { display: none; }
   .bar.rail.hidden { display: none; }
-  .reveal { position: absolute; left: 0; top: 50%; width: 16px; height: 64px; margin-top: -32px; z-index: 40; border-radius: 0 10px 10px 0; background: var(--chrome); border: 1px solid var(--hair); border-left: 0; color: var(--muted); opacity: 0.55; }
+  .reveal { position: fixed; left: 10px; top: 10px; width: 44px; height: 44px; z-index: 70; border-radius: 14px; background: var(--chrome); border: 1px solid var(--accent); color: var(--accent); font-size: 20px; }
   .bar.rail { display: flex; flex-direction: column; align-items: stretch; width: 212px; height: auto; min-height: 0; padding: 8px; gap: 10px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; container-type: normal; }
   .rail .left, .rail .right { height: auto; flex: none; flex-wrap: wrap; justify-content: center; padding: 0; }
   .rail .brand { display: none; }

@@ -35,7 +35,7 @@ const defaults = {
   highlightPageSurahs: false,
   script: 'mushaf' as Script,
   /** demand: opens when listening, floats and peeks up at the bottom edge; always: docked and always shown; autohide: always available, floats */
-  playerBar: 'always' as PlayerBar,
+  playerBar: 'autohide' as PlayerBar,
   wordAudio: true,
   sidebar: true,
   /** width of the surah list in px; dragged on its right edge, kept between 260 and 480 */
@@ -56,7 +56,13 @@ const defaults = {
   /** language of the menus and buttons */
   lang: 'fr' as 'fr' | 'en',
   /** full screen or maximized: hide the left column (H) */
-  hideColumn: true,
+  columnHidden: false,
+  /** pure black background (AMOLED), keeping the theme's colours */
+  amoled: false,
+  /** glass look for the verse cards and bars */
+  glass: false,
+  /** settings revision, to move earlier installs to new defaults once */
+  rev: 4,
   /** which bubbles to show: both, the French one, or the Arabic one */
   panes: 'both' as 'both' | 'fr' | 'ar',
   arabicNames: false,
@@ -123,7 +129,10 @@ class Settings {
   transliteration = $state(defaults.transliteration);
   bubbles = $state(defaults.bubbles);
   lang = $state(defaults.lang);
-  hideColumn = $state(defaults.hideColumn);
+  columnHidden = $state(defaults.columnHidden);
+  amoled = $state(defaults.amoled);
+  glass = $state(defaults.glass);
+  rev = $state(defaults.rev);
   panes = $state(defaults.panes);
   arabicNames = $state(defaults.arabicNames);
   speed = $state(defaults.speed);
@@ -166,6 +175,7 @@ class Settings {
       if (typeof saved.tafsirSize === 'number') saved.translationSize = Math.max(typeof saved.translationSize === 'number' ? saved.translationSize : defaults.translationSize, saved.tafsirSize);
       // settings saved before French came with the app: move to it once
       if (saved.lang === undefined && Object.keys(saved).length) Object.assign(saved, { translation: defaults.translation, playerBar: defaults.playerBar });
+      if (saved.rev !== 4 && Object.keys(saved).length) Object.assign(saved, { playerBar: 'autohide', rev: 4 });
       for (const k of Object.keys(defaults) as (keyof SettingsShape)[]) {
         if (k in saved && typeof saved[k] === typeof defaults[k]) (this as Record<string, unknown>)[k] = saved[k];
       }

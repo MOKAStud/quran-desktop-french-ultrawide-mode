@@ -913,6 +913,8 @@
       <label class="pick"><span>Tafsir</span><TafsirPicker compact onpick={selectTafsirEdition} onauto={followTranslationTafsir} /></label>
       {#if tafsirFallback}<small class="tafsir-note">Using {tafsirs.get(settings.tafsirEdition)?.language_name} tafsir</small>{/if}
       <button class="bubble-toggle" class:on={settings.bubbles} aria-pressed={settings.bubbles} title="One bubble per verse, in two columns" onclick={() => (settings.bubbles = !settings.bubbles)}>Bulles</button>
+      <button class="bubble-toggle" class:on={settings.amoled} aria-pressed={settings.amoled} onclick={() => (settings.amoled = !settings.amoled)}>AMOLED</button>
+      <button class="bubble-toggle" class:on={settings.glass} aria-pressed={settings.glass} onclick={() => (settings.glass = !settings.glass)}>Liquid Glass</button>
       {#if !settings.bubbles}
       <div class="seg" role="radiogroup" aria-label="Word meanings">
         {#each MEANINGS as m (m.id)}
@@ -1214,34 +1216,31 @@
   .ar { text-align: right; line-height: var(--ar-lh); }
   .ar.below { display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: flex-start; align-items: flex-start; }
   .tr { margin-top: 12px; font-size: var(--tr-size); line-height: 1.7; color: color-mix(in oklab, var(--ink) 88%, var(--bg)); max-width: 68ch; user-select: text; -webkit-user-select: text; }
-  /* each verse is two bubbles side by side: French and pronunciation on the left, Arabic and word meanings on the right */
+  /* one bubble per verse: French and pronunciation on the left, Arabic and word meanings on the right */
   .size[hidden] { display: none; }
   .verses.bubbles { max-width: none; display: flex; flex-direction: column; gap: 14px; container-type: inline-size; }
-  .bubbles .verse { content-visibility: visible; border: 0; background: none; box-shadow: none; padding: 0; }
-  .bubbles .verse.now, .bubbles .verse.target { background: none; box-shadow: none; }
-  .bubbles .tools { justify-content: center; margin-bottom: 2px; }
+  .bubbles .verse { content-visibility: visible; border: 1px solid var(--line); border-radius: 26px; background: var(--chrome); box-shadow: none; padding: 12px 26px 20px; }
+  .bubbles .tools { margin-bottom: 2px; }
   .bubbles .tools .icon { height: 28px; }
   .bubbles .tools .icon svg { width: 18px; height: 18px; }
   .bubbles .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .bubbles .side, .bubbles .ar { display: flex; border: 1px solid var(--line); border-radius: 26px; background: var(--chrome); padding: 18px 26px; min-width: 0; transition: background-color 0.3s, border-color 0.3s; }
-  .bubbles .side { flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-  .bubbles .ar { justify-content: center; align-content: center; align-items: center; text-align: center; }
-  .bubbles .ar.below { align-items: flex-start; }
-  .bubbles .side .tr { margin: 0; max-width: 60ch; }
+  .bubbles .side, .bubbles .ar { min-width: 0; }
+  .bubbles .side .tr { margin: 0; max-width: none; }
+  .bubbles[data-panes='fr'] .ar, .bubbles[data-panes='ar'] .side { display: none; }
+  .bubbles:not([data-panes='both']) .cols > * { grid-column: 1 / -1; }
+  .bubbles[data-panes='fr'] .side { text-align: center; }
+  @container (min-width: 860px) {
+    .bubbles[data-panes='both'] .cols { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; align-items: start; }
+    .bubbles[data-panes='both'] .side { grid-column: 1; grid-row: 1; border-inline-end: 1px solid var(--line); padding-inline-end: 28px; }
+    .bubbles[data-panes='both'] .ar { grid-column: 2; grid-row: 1; }
+  }
   /* the verse being recited: the same light tint on both bubbles */
-  .bubbles .verse.now .side, .bubbles .verse.now .ar { background: color-mix(in oklab, var(--accent) 8%, var(--chrome)); border-color: color-mix(in oklab, var(--accent) 35%, transparent); }
+  .bubbles .verse.now { background: color-mix(in oklab, var(--accent) 8%, var(--chrome)); border-color: color-mix(in oklab, var(--accent) 35%, transparent); }
   /* French side only: the word being evoked turns bold and takes the recitation's colour, softly in and out. The
      weight is drawn with a stroke so the line never shifts. The Arabic side keeps the app's own highlight. */
   .bubbles .side span { -webkit-text-stroke: 0.045em transparent; transition: color 0.8s ease, -webkit-text-stroke-color 0.8s ease, text-shadow 0.8s ease; }
   .bubbles .side span.said { color: var(--accent); -webkit-text-stroke-color: var(--accent); text-shadow: 0 0 14px color-mix(in oklab, var(--accent) 45%, transparent); transition-duration: 0.35s; }
   .phon { margin-top: 14px; font-size: var(--tr-size); line-height: 1.8; font-style: italic; color: var(--ink-dim); user-select: text; -webkit-user-select: text; }
-  .bubbles[data-panes='fr'] .ar, .bubbles[data-panes='ar'] .side { display: none; }
-  .bubbles:not([data-panes='both']) .cols > * { grid-column: 1 / -1; }
-  @container (min-width: 860px) {
-    .bubbles .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
-    .bubbles[data-panes='both'] .side { grid-column: 1; grid-row: 1; }
-    .bubbles[data-panes='both'] .ar { grid-column: 2; grid-row: 1; }
-  }
   .bubbles .ar :global(.m) { font-size: calc(var(--tr-size) * 0.85); max-width: 10em; margin-top: 2px; }
   .bubbles .ar :global(.m em) { font-size: 0.85em; }
   .bubble-toggle { flex: none; height: 28px; padding: 0 12px; margin: 0 4px; border-radius: var(--r-pill); font-size: 12.5px; }

@@ -91,7 +91,11 @@
   let systemDark = $state(matchMedia('(prefers-color-scheme: dark)').matches);
 
   $effect(() => {
-    const t = resolveTheme(settings.theme, systemDark);
+    const picked = resolveTheme(settings.theme, systemDark);
+    // AMOLED is a dark look: a light theme turns into the night one
+    const t = settings.amoled && !picked.dark ? resolveTheme('night', true) : picked;
+    document.documentElement.toggleAttribute('data-amoled', settings.amoled);
+    document.documentElement.toggleAttribute('data-glass', settings.glass);
     applyTheme(t);
     document.documentElement.dataset.theme = t.id;
   });
@@ -161,7 +165,7 @@
       reader.go(-1);
     } else if (e.key === 'f' || e.key === 'F') ui.toggleFullscreen();
     else if (e.key === 'b' || e.key === 'B') ui.toggleSidebar();
-    else if (e.key === 'h' || e.key === 'H') settings.hideColumn = !settings.hideColumn;
+    else if (e.key === 'h' || e.key === 'H') settings.columnHidden = !settings.columnHidden;
     else if (e.key === 'p' || e.key === 'P') settings.mode = settings.mode === 'verse' ? 'reading' : 'verse';
     else if (e.key === 't' || e.key === 'T') settings.spread = !settings.spread;
     else if (e.key === 'l' || e.key === 'L') ui.toggleListening();

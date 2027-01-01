@@ -237,6 +237,8 @@
   </div>
 
   <div class="tools">
+    <button class="chip ico" onclick={() => ui.toggleSidebar()} aria-pressed={settings.sidebar} title="Surah list (B)" aria-label="Toggle surah list (B)">☰</button>
+    <button class="chip ico" onclick={() => ui.toggleFullscreen()} aria-pressed={ui.fullscreen} title="Full screen (F)" aria-label="Full screen (F)">⛶</button>
     {#if settings.bubbles && settings.mode === 'verse'}
       <div class="panes" role="radiogroup" aria-label="Bubbles shown">
         {#each [['both', 'Tout'], ['fr', 'Français'], ['ar', 'Arabe']] as const as [id, name] (id)}
@@ -302,7 +304,7 @@
   /* Closed, the bar leaves the layout at once (the page above it reflows one time) and slides out over the
      bottom edge. Animating its height instead made the page refit on every frame, which stuttered. */
   footer.dock { position: absolute; left: calc(var(--mL, 0px) + 14px); right: 14px; bottom: 10px; width: auto; margin: 0; align-self: auto; border-radius: 24px; padding: 8px 18px; }
-  footer.float, footer.closed { position: absolute; bottom: 16px; margin: 0; transform: translateX(-50%); left: calc(var(--mL, 0px) + var(--mW, 100%) / 2); }
+  footer.float, footer.closed { position: absolute; width: calc(var(--mW, 100%) - 28px); border-radius: 24px; bottom: 10px; margin: 0; transform: translateX(-50%); left: calc(var(--mL, 0px) + var(--mW, 100%) / 2); }
   footer.closed { transform: translate(-50%, calc(100% + 32px)); opacity: 0; pointer-events: none; }
   .zone { position: absolute; inset: auto 0 0 0; height: 44px; z-index: 29; display: flex; justify-content: center; align-items: flex-end; }
   .zone i { width: 64px; height: 4px; margin-bottom: 8px; border-radius: var(--r-sm); background: var(--muted); opacity: 0.45; pointer-events: none; }
@@ -392,4 +394,5 @@
   .panes { display: flex; gap: 2px; padding: 3px; border-radius: var(--r-md); background: var(--ink-6); }
   .panes button { height: 32px; padding: 0 10px; border-radius: var(--r-sm); font-size: 12.5px; font-weight: 600; color: var(--muted); }
   .panes button[aria-checked='true'] { background: var(--on-bg); color: var(--on-fg); }
+  .chip.ico { font-size: 18px; width: 40px; padding: 0; }
 </style>
