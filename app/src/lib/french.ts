@@ -22,7 +22,9 @@ export function findGloss(sentence: string, gloss: string, near = 0): [number, n
     for (let i = 0; i + n <= words.length; i++) {
       const run = words.slice(i, i + n);
       if (small.test(run[0]) || small.test(run[n - 1]) || run.join(' ').length < (n === 1 ? 4 : 3)) continue;
-      for (const m of hay.matchAll(new RegExp(`(?<![a-z])${run.join(' ')}(?![a-z])`, 'g'))) {
+      // longer words also match their other endings ("amasse", "amassé", "amassent")
+      const pattern = run.map((w) => (w.length >= 6 ? `${w.slice(0, w.length >= 7 ? -2 : -1)}[a-z]*` : w)).join(' ');
+      for (const m of hay.matchAll(new RegExp(`(?<![a-z])${pattern}(?![a-z])`, 'g'))) {
         const off = (at: number) => Math.abs(at / hay.length - near);
         if (!best || off(m.index) < off(best[0])) best = [m.index, m.index + m[0].length];
       }

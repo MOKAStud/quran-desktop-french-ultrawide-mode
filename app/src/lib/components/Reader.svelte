@@ -44,7 +44,13 @@
     const text = v.translation ?? '';
     const gloss = saying?.verse === v.n ? v.words.find((w) => w.pos === saying.pos)?.translation : undefined;
     const at = gloss ? findGloss(text, gloss, (saying!.pos - 1) / v.words.length) : null;
-    return at ? [text.slice(0, at[0]), text.slice(at[0], at[1]), text.slice(at[1])] : [text, '', ''];
+    // word by word (spaces kept), so each one can fade in and out on its own
+    let from = 0;
+    return text.split(/(\s+)/).map((t) => {
+      const start = from;
+      from += t.length;
+      return { t, said: !!at && start < at[1] && from > at[0] && /\S/.test(t) };
+    });
   }
   const tafsirFallback = $derived(!!settings.tafsirEdition && tafsirs.get(settings.tafsirEdition)?.language_name.toLowerCase() !== selectedTranslationLanguage.toLowerCase());
 
@@ -1068,8 +1074,7 @@
               </div>
               <div class="side">
                 {#if settings.translation && v.translation && (bubbles || settings.wordMeaning !== 'off')}
-                  {@const part = evoked(v)}
-                  <p class="tr" dir="auto">{part[0]}{#if part[1]}<mark>{part[1]}</mark>{/if}{part[2]}</p>
+                  <p class="tr" dir="auto">{#each evoked(v) as part, i (i)}<span class:said={part.said}>{part.t}</span>{/each}</p>
                 {/if}
                 {#if bubbles}
                   <p class="phon" dir="ltr">{#each v.words as w (w.pos)}<span class:said={saying?.verse === v.n && saying.pos === w.pos}>{sayAs(w.transliteration)}</span>{' '}{/each}</p>
@@ -1223,11 +1228,12 @@
   .bubbles .ar { justify-content: center; align-content: center; align-items: center; text-align: center; }
   .bubbles .ar.below { align-items: flex-start; }
   .bubbles .side .tr { margin: 0; max-width: 60ch; }
-  /* the verse being recited: a light pink on both bubbles, stronger on the word itself and what it evokes */
-  .bubbles .verse.now .side, .bubbles .verse.now .ar { background: color-mix(in srgb, #f472b6 8%, var(--chrome)); border-color: color-mix(in srgb, #f472b6 45%, transparent); }
-  .bubbles mark, .phon span.said { background: color-mix(in srgb, #f472b6 30%, transparent); color: inherit; border-radius: 6px; box-shadow: 0 0 0 3px color-mix(in srgb, #f472b6 30%, transparent); }
-  .bubbles .ar :global(.w.active) { background: color-mix(in srgb, #f472b6 18%, transparent); border-radius: 12px; }
-  .bubbles .ar :global(.w.active .m) { color: #f472b6; font-weight: 600; }
+  /* the verse being recited: the same light tint on both bubbles */
+  .bubbles .verse.now .side, .bubbles .verse.now .ar { background: color-mix(in oklab, var(--accent) 8%, var(--chrome)); border-color: color-mix(in oklab, var(--accent) 35%, transparent); }
+  /* French side only: the word being evoked turns bold and takes the recitation's colour, softly in and out. The
+     weight is drawn with a stroke so the line never shifts. The Arabic side keeps the app's own highlight. */
+  .bubbles .side span { -webkit-text-stroke: 0.045em transparent; transition: color 0.8s ease, -webkit-text-stroke-color 0.8s ease, text-shadow 0.8s ease; }
+  .bubbles .side span.said { color: var(--accent); -webkit-text-stroke-color: var(--accent); text-shadow: 0 0 14px color-mix(in oklab, var(--accent) 45%, transparent); transition-duration: 0.35s; }
   .phon { margin-top: 14px; font-size: var(--tr-size); line-height: 1.8; font-style: italic; color: var(--ink-dim); user-select: text; -webkit-user-select: text; }
   @container (min-width: 860px) {
     .bubbles .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
