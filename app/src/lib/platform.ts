@@ -22,11 +22,14 @@ export async function getFullscreen(): Promise<boolean> {
 export type Os = 'windows' | 'mac' | 'linux' | 'web';
 
 /** `?os=windows` lets the native chrome be previewed in a plain browser. */
+export const isMobile = () => /Android|iPhone|iPad/.test(navigator.userAgent);
+
 export function detectOs(): Os {
   const forced = new URLSearchParams(location.search).get('os');
   if (forced === 'windows' || forced === 'mac' || forced === 'linux') return forced;
   if (!isTauri()) return 'web';
   const ua = navigator.userAgent;
+  if (isMobile()) return 'web'; // phones and tablets have no window to control
   if (ua.includes('Windows')) return 'windows';
   if (ua.includes('Mac')) return 'mac';
   return 'linux';

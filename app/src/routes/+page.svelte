@@ -29,6 +29,11 @@
 
   // the buttons under the taskbar preview (Windows) and the system media controls (macOS, Linux): tell the shell what is
   // playing, and act on its Previous / Play / Next
+  // on a phone the surah list covers the page: close it once a surah is chosen (and at start)
+  $effect(() => {
+    player.chapter;
+    if (window.innerWidth <= 700) untrack(() => (settings.sidebar = false));
+  });
   $effect(() => {
     if (!isTauri()) return;
     const playing = player.playing;

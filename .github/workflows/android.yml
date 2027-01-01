@@ -1,0 +1,41 @@
+# Fabrique l'APK Android. Se lance à chaque push sur la branche, ou à la main.
+name: APK Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [bulles]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - run: npm ci
+      - name: Build
+        shell: bash
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          echo '{"productName":"Le Saint Coran","identifier":"app.quran.bulles","bundle":{"createUpdaterArtifacts":false}}' > src-tauri/bulles.json
+          npm run tauri android init -- --ci --config src-tauri/bulles.json
+          npm run tauri icon src-tauri/icons/icon.png
+          # APK "debug" : signé automatiquement, donc installable directement
+          npm run tauri android build -- --debug --apk --target aarch64 --config src-tauri/bulles.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Le-Saint-Coran-Android
+          path: app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

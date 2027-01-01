@@ -9,7 +9,7 @@
   import * as offline from '$lib/offline';
   import { player } from '$lib/player.svelte';
   import { reader } from '$lib/reader.svelte';
-  import { getAutostart, isTauri, setAutostart } from '$lib/platform';
+  import { getAutostart, isMobile, isTauri, setAutostart } from '$lib/platform';
   import { hints } from '$lib/hints.svelte';
   import { SCRIPTS, settings, type SettingsShape, type PageLook, type Script, type WordMeaning } from '$lib/settings.svelte';
   import { THEMES } from '$lib/themes';
@@ -920,7 +920,7 @@
         {@render toggle(settings.tips, (v) => hints.enable(v), 'Show tips')}
       </div>
       </div>
-      {#if isTauri()}
+      {#if isTauri() && !isMobile()}
         <h3 class="grp">Background</h3>
         <div class="card">
         <div class="row">

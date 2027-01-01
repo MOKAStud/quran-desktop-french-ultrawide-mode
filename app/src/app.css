@@ -145,3 +145,13 @@ main, .view, aside ul { overscroll-behavior: contain; }
 :root[data-glass] .app footer { background: color-mix(in srgb, var(--chrome) 86%, transparent); backdrop-filter: blur(48px) saturate(1.5); }
 :root[data-glass][data-bar='solid'] .app footer { background: var(--chrome); backdrop-filter: none; }
 :root[data-glass][data-bar='clear'] .app footer { background: color-mix(in srgb, var(--chrome) 30%, transparent); backdrop-filter: blur(22px) saturate(1.6); }
+
+/* phones: the surah list slides over the page, and the top bar keeps only what fits */
+@media (max-width: 700px) {
+  .app aside:not(.toast) { position: absolute; z-index: 40; top: 0; bottom: 0; left: 0; width: min(100%, 340px) !important; background: var(--chrome); }
+  .app aside.closed { display: none; }
+  .app header.bar .brand, .app header.bar .hist, .app header.bar button[aria-pressed][aria-label*='(F)'] { display: none; }
+  .app header.bar .play span { display: none; }
+  .app header.bar .seg button { white-space: nowrap; }
+  .app header.bar .seg svg { display: none; }
+}
